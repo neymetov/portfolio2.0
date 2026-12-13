@@ -27,7 +27,7 @@ const fan = [
   <main id="view-about" class="view">
     <section class="hero" id="about">
       <div class="hero-text">
-        <img class="avatar" src={`${art}/avatar.webp`} alt={site.name} width="110" height="110" />
+        <img class="avatar" src={`${art}/avatar.webp`} alt={site.name} width="144" height="144" />
         <div class="badge"><b data-career-start={careerStart}>{yearsSince(careerStart)}</b>years of experience</div>
         <h1 class="split">{site.heroLead} <span class="pink">{site.heroAccent}</span></h1>
       </div>
@@ -53,7 +53,7 @@ const fan = [
     <section class="experience" id="exp" aria-label="Experience">
       <div class="exp-scroll" style={`--n:${site.experience.length}`}>
         <div class="exp-stage">
-          <h2 class="display">experience</h2>
+          <h2 class="display">and has grown with</h2>
           <div class="exp-body">
             <div class="track" id="track" data-exp={JSON.stringify(site.experience)}>
               <div class="fill" id="fill"></div>

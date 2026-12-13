@@ -15,13 +15,21 @@ const ART = {
 const ORDER = Object.keys(ART);
 const rank = (art?: string) => (ORDER.indexOf(art ?? '') + 1 || ORDER.length + 1);
 const list = [...items].sort((a, b) => rank(a.art) - rank(b.art));
+const artOf = (art?: string) => ART[art as keyof typeof ART];
+const artWidth = (art?: string) => {
+  const picture = artOf(art);
+  return picture ? (picture.em * picture.vw) / picture.vh : 0;
+};
+/* width of the longest open heading in em (about .47em a letter, plus the picture and the gaps), so that whatever
+   titles are typed in the admin, the type shrinks enough for the longest to stay on one line */
+const wide = Math.max(1, ...list.map((item) => item.title.length * 0.47 + artWidth(item.art) + 0.5));
 ---
-<section class="comp" aria-label="What I do">
+<section class="comp" aria-label="What I do" style={`--wide:${wide.toFixed(2)}`}>
   {list.map((item, i) => {
-    const art = ART[item.art as keyof typeof ART];
+    const art = artOf(item.art);
     const [first, ...rest] = item.title.split(' ');
     const height = art?.em ?? 0;
-    const width = art ? (height * art.vw) / art.vh : 0;
+    const width = artWidth(item.art);
     return (
       <div class="comp-item" style={`--aw:${width.toFixed(3)};--ah:${height}`}>
         <h2 class="comp-h">

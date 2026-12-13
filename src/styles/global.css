@@ -40,7 +40,7 @@ html.modal-open{overflow:hidden}
 .cs-media:focus-visible,.lb-btn:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
 .hero-text{position:relative;z-index:2;text-align:center;padding-top:calc(64px + clamp(40px,6vh,72px));pointer-events:none}
 .hero-text>*{pointer-events:auto}
-.avatar{display:block;width:110px;height:110px;margin:0 auto 16px;border-radius:33px;box-shadow:0 12px 30px rgba(0,0,0,.12);transition:transform .5s var(--spring)}
+.avatar{display:block;width:144px;height:144px;margin:0 auto 18px;border-radius:43px;box-shadow:0 12px 30px rgba(0,0,0,.12);transition:transform .5s var(--spring)}
 .avatar:hover{transform:rotate(-4deg) scale(1.06)}
 .cv-btn{position:relative;display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 24px;border-radius:999px;background:#fff;color:#000;font-size:16px;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 30px rgba(0,0,0,.08);border:1px solid rgba(0,0,0,.06);transition:transform .4s var(--spring),box-shadow .3s}
 .cv-btn svg{width:18px;height:18px;transition:transform .4s var(--spring)}
@@ -169,7 +169,7 @@ footer{padding:80px 6vw 130px;overflow:hidden;text-align:center}
   .skills{padding:0 16px}
   .skill-title{font-size:min(36px,9.4vw)}
   .skill p{font-size:12px;line-height:16px;padding:16px 0;text-wrap:balance}
-  .avatar{width:116px;height:116px;border-radius:30px;margin-bottom:12px}
+  .avatar{width:144px;height:144px;border-radius:40px;margin-bottom:14px}
   .badge{font-size:14px;margin-bottom:14px}.badge b{height:26px;min-width:32px;font-size:15px}
   h1{font-size:31px;line-height:1.06}
   .cv-btn{height:44px;padding:0 20px;font-size:15px}
@@ -475,7 +475,7 @@ footer{padding:80px 6vw 130px;overflow:hidden;text-align:center}
 @media (min-width:1024px){
   .skills{display:none}
   .hero{padding-bottom:64px}
-  .comp{--f:clamp(56px,min(8vw,calc((100vh - 300px) / 4.9)),124px);--ease-out:cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px 0;text-align:center}
+  .comp{--f:clamp(40px,min(8vw,calc((100vh - 300px) / 4.9),calc((100vw - 96px) / var(--wide))),124px);--ease-out:cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px 0;text-align:center}
   /* each item is only as wide as its content, so the pointer beside it counts as having left */
   .comp-item{display:flex;flex-direction:column;align-items:center}
   .comp-h{font-size:var(--f);line-height:1.05;letter-spacing:-.055em;font-weight:700;white-space:nowrap;text-transform:lowercase;margin:0;transition:margin .5s var(--ease-out)}
@@ -500,9 +500,13 @@ footer{padding:80px 6vw 130px;overflow:hidden;text-align:center}
 
 /* the experience stage is one screen tall with its content in the middle, which leaves a wide blank band above the
    title: lift the section by that band, keeping a normal gap (--exp-content is the height of what it shows) */
-.experience{--exp-gap:96px;--exp-content:664px;margin-top:calc(var(--exp-gap) - (100vh - var(--exp-content)) / 2)}
-@media (max-width:1023px){.experience{--exp-gap:64px;--exp-content:626px}}
-@media (max-width:640px){.experience{--exp-gap:56px;--exp-content:526px}}
+.experience{--exp-gap:96px;--exp-content:620px;margin-top:calc(var(--exp-gap) - (100vh - var(--exp-content)) / 2)}
+@media (max-width:1023px){.experience{--exp-gap:64px;--exp-content:584px}}
+@media (max-width:640px){.experience{--exp-gap:56px;--exp-content:499px}}
+/* the title is a phrase: it may take two balanced lines, centred, and never leaves the screen */
+/* same type as the hero headline, which it continues */
+.experience h2.display{width:100%;padding:0 16px;text-align:center;text-wrap:balance;font-size:clamp(34px,3.7vw,58px);line-height:1.05}
+@media (max-width:640px){.experience h2.display{font-size:31px;line-height:1.06}}
 /* its empty part may now lie over the block above, which must stay clickable */
 .exp-stage{pointer-events:none}
 .exp-stage>*{pointer-events:auto}
