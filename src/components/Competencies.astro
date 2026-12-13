@@ -1,0 +1,48 @@
+---
+// Desktop only (1024px and up): four large headings; the active one parts its words around an illustration and
+// shows its text. Phones and tablets use the accordion in pages/index.astro.
+interface Props { items: { title: string; text: string; art?: string }[] }
+const { items } = Astro.props;
+
+/* The pictures have different transparent margins. Each entry says where the visible object sits inside the file
+   (size, offset and visible box in px) and how tall the object should look, in em of the heading. */
+const ART = {
+  compass: { w: 520, h: 520, x: 72, y: 80, vw: 369, vh: 358, em: 1.34 },
+  knight: { w: 520, h: 444, x: 132, y: 15, vw: 231, vh: 413, em: 1.6 },
+  bridge: { w: 520, h: 390, x: 20, y: 58, vw: 480, vh: 227, em: 0.96 },
+  folder: { w: 520, h: 346, x: 110, y: 60, vw: 326, vh: 231, em: 1.08 },
+} as const;
+const ORDER = Object.keys(ART);
+const rank = (art?: string) => (ORDER.indexOf(art ?? '') + 1 || ORDER.length + 1);
+const list = [...items].sort((a, b) => rank(a.art) - rank(b.art));
+const start = Math.max(0, list.findIndex((item) => item.art === 'knight'));
+---
+<section class="comp" aria-label="What I do">
+  {list.map((item, i) => {
+    const art = ART[item.art as keyof typeof ART];
+    const [first, ...rest] = item.title.split(' ');
+    const height = art?.em ?? 0;
+    const width = art ? (height * art.vw) / art.vh : 0;
+    return (
+      <div class:list={['comp-item', { on: i === start }]} style={`--aw:${width.toFixed(3)};--ah:${height}`}>
+        <h2 class="comp-h">
+          <button type="button" id={`comp-h${i}`} aria-expanded={i === start ? 'true' : 'false'} aria-controls={`comp-d${i}`} aria-label={item.title}>
+            <span>{first}</span>
+            <span class="comp-slot">
+              {art && (
+                <span class="comp-art">
+                  <img src={`/images/site/art-${item.art}.png`} alt="" width={art.w} height={art.h} draggable="false"
+                    style={`width:${(art.w / art.vw) * 100}%;left:${(-art.x / art.vw) * 100}%;top:${(-art.y / art.vh) * 100}%`} />
+                </span>
+              )}
+            </span>
+            <span>{rest.join(' ')}</span>
+          </button>
+        </h2>
+        <div class="comp-desc" id={`comp-d${i}`} role="region" aria-labelledby={`comp-h${i}`}>
+          <div><p>{item.text}</p></div>
+        </div>
+      </div>
+    );
+  })}
+</section>

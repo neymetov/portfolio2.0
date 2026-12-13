@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Services from '../components/Services.astro';
+import Competencies from '../components/Competencies.astro';
 import site from '../lib/site';
 import { previewImages, projects } from '../lib/projects';
 import { yearsSince } from '../lib/years';
@@ -13,7 +14,6 @@ const featuredProjects = (site.featuredProjects ?? []).flatMap((slug) => project
 const art = '/images/site';
 const careerStart = site.careerStart || '2013-09-01';
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-const stories = site.stories.map((story) => ({ title: story.title, text: story.text, art: story.art }));
 const tiltOf = [0, 0, 10, 0, -10];
 const fan = [
   { ft: -14, fx: -190, fy: -40 },
@@ -26,16 +26,6 @@ const fan = [
 <BaseLayout title={`${site.name} — brand designer and Chapter Lead`} heading={site.name} page="about" description={`${site.heroLead} ${site.heroAccent}`}>
   <main id="view-about" class="view">
     <section class="hero" id="about">
-      <canvas id="ring" data-stories={JSON.stringify(stories)} tabindex="0" role="button" aria-haspopup="dialog" aria-label="Story cards on a rotating ring. Arrow keys turn it, Enter opens the card in front. Swipe to turn, tap a card to read it"></canvas>
-      <div class="ring-fallback" hidden>
-        {stories.map((story) => (
-          <article class="ring-card">
-            <img src={`${art}/art-${story.art}.png`} alt="" width="120" height="120" loading="lazy" />
-            <h3>{story.title}</h3>
-            <p>{story.text}</p>
-          </article>
-        ))}
-      </div>
       <div class="hero-text">
         <img class="avatar" src={`${art}/avatar.webp`} alt={site.name} width="80" height="80" />
         <div class="badge"><b data-career-start={careerStart}>{yearsSince(careerStart)}</b>years of experience</div>
@@ -46,6 +36,23 @@ const fan = [
           <span class="cv-tip">CV file coming soon</span>
         </a>
       </div>
+    </section>
+
+    <Competencies items={site.stories} />
+
+    {/* phones and tablets: one panel is open at a time, the shared name does it without any script */}
+    <section class="skills" aria-label="What I do">
+      {site.stories.map((story, i) => (
+        <details class="skill" name="skills" open={i === 1}>
+          <summary>
+            <span class="skill-title">{story.title}</span>
+            <span class="skill-btn" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="v" d="M12 4.8v14.4"/><path d="M4.8 12h14.4"/></svg>
+            </span>
+          </summary>
+          <p>{story.text}</p>
+        </details>
+      ))}
     </section>
 
     <section class="experience" id="exp" aria-label="Experience">
@@ -114,14 +121,4 @@ const fan = [
       </section>
     )}
   </main>
-
-  <div class="story-sheet" id="storySheet" hidden role="dialog" aria-modal="true" aria-label="Story card">
-    <div class="ss-card"><canvas></canvas></div>
-    <div class="ss-nav">
-      <button class="lb-btn ss-prev" aria-label="Previous story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <span class="ss-count" aria-live="polite">1 / 4</span>
-      <button class="lb-btn ss-next" aria-label="Next story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
-    </div>
-    <button class="lb-btn ss-close" aria-label="Close story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  </div>
 </BaseLayout>

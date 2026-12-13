@@ -20,10 +20,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .topbar a{pointer-events:auto;font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--frame-ink,#000);transition:color .6s}
 
 /* hero */
-.hero{position:relative;height:100vh;min-height:860px;overflow:hidden}
-#ring{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
-#ring.grabbing{cursor:grabbing}
-#ring:focus-visible{outline:2px solid currentColor;outline-offset:-6px}
+.hero{position:relative;padding-bottom:clamp(40px,7vh,80px)}
+/* accordion under the hero */
+.skills{max-width:900px;margin:0 auto;padding:clamp(8px,3vw,32px) 6vw 0;interpolate-size:allow-keywords}
+.skill summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;list-style:none;cursor:pointer;border-radius:12px}
+.skill summary::-webkit-details-marker{display:none}
+.skill summary:focus-visible{outline:2px solid var(--pink);outline-offset:4px}
+.skill-title{font-size:clamp(36px,4.4vw,64px);line-height:1;font-weight:700;letter-spacing:-.01em;text-transform:lowercase}
+.skill-btn{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--pink);color:#000;transition:background .3s,transform .4s var(--spring)}
+.skill-btn svg{width:24px;height:24px}
+.skill-btn .v{transform-origin:center;transition:transform .35s var(--ease)}
+.skill summary:hover .skill-btn{transform:scale(1.08)}
+.skill[open] .skill-btn{background:#d1d5db}
+.skill[open] .skill-btn .v{transform:rotate(90deg)}
+.skill p{padding:8px 0 24px;max-width:620px;font-size:17px;line-height:1.5;font-weight:500;text-wrap:pretty}
+.skill::details-content{block-size:0;overflow:clip;transition:block-size .35s var(--ease),content-visibility .35s allow-discrete}
+.skill[open]::details-content{block-size:auto}
 html.modal-open{overflow:hidden}
 .cs-media:focus-visible,.lb-btn:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
 .hero-text{position:relative;z-index:2;text-align:center;padding-top:calc(64px + clamp(40px,6vh,72px));pointer-events:none}
@@ -147,7 +159,6 @@ footer small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
 
 @media (max-width:900px){
   :root{--frame:6px;--r:20px}
-  .hero{min-height:760px}
   .meetups{grid-template-columns:1fr;padding:80px 6vw}
   .featured .items{grid-template-columns:1fr}
 }
@@ -156,9 +167,11 @@ footer small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
   body{padding-bottom:96px}
   .topbar{height:56px}.topbar a{font-size:18px}
   .frame::before{top:56px}
-  .hero{height:auto;min-height:0;display:flex;flex-direction:column}
   .hero-text{padding:calc(56px + 36px) 20px 0}
-  #ring{position:relative;inset:auto;order:2;margin-top:12px;height:var(--ringH,420px)}
+  .hero{padding-bottom:32px}
+  .skills{padding:0 16px}
+  .skill-title{font-size:min(36px,9.4vw)}
+  .skill p{font-size:12px;line-height:16px;padding:16px 0;text-wrap:balance}
   .avatar{width:84px;height:84px;border-radius:22px;margin-bottom:12px}
   .badge{font-size:14px;margin-bottom:14px}.badge b{height:26px;min-width:32px;font-size:15px}
   h1{font-size:31px;line-height:1.06}
@@ -223,26 +236,6 @@ footer small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
 
 
 
-/* ring controls + reading sheet */
-.ring-ctl{display:none}
-.story-sheet{position:fixed;inset:0;z-index:92;background:rgba(249,250,251,.7);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;opacity:0;transition:opacity .3s}
-.story-sheet.on{opacity:1}
-.ss-card{width:min(420px,88vw);transform:scale(.92) translateY(20px);transition:transform .5s var(--spring)}
-.story-sheet.on .ss-card{transform:none}
-.ss-card canvas{width:100%;height:auto;display:block}
-.ss-nav{display:flex;align-items:center;gap:20px}
-.ss-nav .lb-btn{position:static;margin:0}
-.ss-count{font-size:15px;color:var(--muted);min-width:44px;text-align:center}
-.ss-close{position:absolute;right:20px;top:20px}
-@media (max-width:640px){
-  .rc-btn{width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.06)}
-  .rc-btn svg{width:18px;height:18px}
-  .rc-dots{display:flex;gap:8px;padding:0 4px}
-  .rc-dot{width:8px;height:8px;border-radius:999px;background:rgba(0,0,0,.18);transition:width .4s var(--spring),background .3s}
-  .rc-dot.on{width:22px;background:var(--pink)}
-  .rc-read{height:40px;padding:0 16px;border-radius:999px;background:#000;color:#fff;font-size:14px;margin-left:4px}
-  .ss-card{width:min(400px,90vw)}
-}
 
 /* ===== Case view ===== */
 .case-view{padding:clamp(104px,13vh,150px) 6vw 40px;max-width:1240px;margin:0 auto}
@@ -456,17 +449,6 @@ footer small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
 .cs-prose { white-space: pre-line; }
 
 
-/* story ring fallback when WebGL is unavailable: the cards become a scroll-snap row */
-.hero.no-webgl #ring { display: none; }
-.hero.no-webgl .ring-fallback { display: flex; }
-.ring-fallback { gap: 20px; margin-top: 32px; padding: 8px 24px 32px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; position: relative; z-index: 2; }
-.hero.no-webgl { height: auto; min-height: 0; padding-bottom: 24px; display: flex; flex-direction: column; }
-.hero.no-webgl .ring-fallback { order: 2; }
-.ring-fallback::-webkit-scrollbar { display: none; }
-.ring-card { flex: 0 0 255px; min-height: 380px; padding: 24px 32px; border-radius:24px; background: #fff; box-shadow: 0 8px 24px rgba(140, 150, 165, .22); scroll-snap-align: center; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
-.ring-card img { width: 120px; height: 120px; object-fit: contain; margin: 0 auto auto; }
-.ring-card h3 { font-size: 18px; font-weight: 700; }
-.ring-card p { font-size: 14px; line-height: 20px; font-weight: 400; }
 
 /* case images cannot be dragged out, selected or long-pressed into a save menu */
 .case-view img, .case-view video { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
@@ -491,3 +473,39 @@ footer small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
 .meetups > div:first-child { container-type: inline-size; }
 .meetups .display { font-size: min(clamp(56px, 6.4vw, 104px), 17.5cqw); }
 
+
+/* competencies: desktop only. Phones and tablets keep the accordion above. */
+.comp{display:none}
+@media (min-width:1024px){
+  .skills{display:none}
+  .hero{padding-bottom:64px}
+  .comp{--f:clamp(56px,min(8vw,calc((100vh - 300px) / 4.9)),124px);--ease-out:cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px 0;text-align:center}
+  .comp-item{display:flex;flex-direction:column;align-items:center;width:100%}
+  .comp-h{font-size:var(--f);line-height:1.05;letter-spacing:-.055em;font-weight:700;white-space:nowrap;text-transform:lowercase;margin:0;transition:margin .5s var(--ease-out)}
+  .comp-h button{display:flex;align-items:center;justify-content:center;font:inherit;letter-spacing:inherit;line-height:inherit;text-transform:lowercase;color:#b4b4b6;background:none;border:0;padding:0 .08em;border-radius:12px;transition:color .25s ease-out}
+  .comp-h button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+  .comp-h button span{pointer-events:none}
+  .comp-slot{position:relative;align-self:stretch;width:.24em;transition:width .5s var(--ease-out)}
+  .comp-art{position:absolute;left:50%;top:50%;width:calc(var(--aw) * 1em);height:calc(var(--ah) * 1em);translate:-50% -50%;opacity:0;transform:translateY(12px) scale(.75) rotate(-6deg);transition:opacity .45s var(--ease-out),transform .45s var(--ease-out);pointer-events:none}
+  .comp-art img{position:absolute;max-width:none;height:auto}
+  .comp-desc{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .5s var(--ease-out),visibility 0s .5s}
+  .comp-desc>div{overflow:hidden;min-height:0}
+  .comp-desc p{max-width:760px;margin:0 auto;padding-top:clamp(14px,2vh,22px);font-size:clamp(17px,min(1.55vw,2.4vh),24px);line-height:1.3;color:#000;text-wrap:balance;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .35s var(--ease-out)}
+  /* room for the picture, which is taller than the line: it must not reach the text below or the heading above */
+  .comp-item.on .comp-h{margin:calc(max(.03em, (var(--ah) * 1em - 1.05em) / 2 + .02em)) 0}
+  .comp-item.on button{color:#000}
+  .comp-item.on .comp-slot{width:calc(var(--aw) * 1em + .34em)}
+  .comp-item.on .comp-art{opacity:1;transform:none}
+  .comp-item.on .comp-desc{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .5s var(--ease-out),visibility 0s}
+  .comp-item.on .comp-desc p{opacity:1;transform:none;transition:opacity .35s ease-out .08s,transform .35s var(--ease-out) .08s}
+}
+@media (prefers-reduced-motion:reduce){.comp *{transition:none!important}}
+
+/* the experience stage is one screen tall with its content in the middle, which leaves a wide blank band above the
+   title: lift the section by that band, keeping a normal gap (--exp-content is the height of what it shows) */
+.experience{--exp-gap:96px;--exp-content:664px;margin-top:calc(var(--exp-gap) - (100vh - var(--exp-content)) / 2)}
+@media (max-width:1023px){.experience{--exp-gap:64px;--exp-content:626px}}
+@media (max-width:640px){.experience{--exp-gap:56px;--exp-content:526px}}
+/* its empty part may now lie over the block above, which must stay clickable */
+.exp-stage{pointer-events:none}
+.exp-stage>*{pointer-events:auto}

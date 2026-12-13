@@ -1,4 +1,5 @@
 import { ScrollTrigger } from './scroll';
+import { competencies } from './competencies';
 import { fine, gsap, hoverCursor, listen, onCleanup, reduce, refresh, scrollToY, split } from './core';
 
 interface Job {
@@ -15,7 +16,20 @@ export const init = () => {
   experience();
   stacks();
   collage();
-  ring();
+  skills();
+  competencies();
+};
+
+/* ——— accordion: opening a panel moves everything below it, so scroll positions are measured again ——— */
+const skills = () => {
+  let timer = 0;
+  document.querySelectorAll('.skill').forEach((panel) => {
+    listen(panel, 'toggle', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(refresh, 420);
+    });
+  });
+  onCleanup(() => window.clearTimeout(timer));
 };
 
 /* ——— hero: words rise from a mask, the CV button explains itself until a file exists ——— */
@@ -187,35 +201,4 @@ const stacks = () => {
 const collage = () => {
   const el = document.querySelector<HTMLElement>('.collage');
   if (el && !fine) listen(el, 'click', () => el.classList.toggle('fanned'));
-};
-
-/* ——— story ring: three.js is only loaded once the hero is visible ——— */
-const ring = () => {
-  const canvas = document.querySelector<HTMLCanvasElement>('#ring');
-  const heroEl = document.querySelector<HTMLElement>('.hero');
-  if (!canvas || !heroEl) return;
-  let stop: (() => void) | undefined;
-  let cancelled = false;
-  onCleanup(() => {
-    cancelled = true;
-    stop?.();
-  });
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (!entries[0].isIntersecting) return;
-      observer.disconnect();
-      void import('./ring').then(({ mountRing }) => {
-        if (cancelled) return;
-        const result = mountRing(canvas);
-        if (!result) {
-          heroEl.classList.add('no-webgl');
-          heroEl.querySelector('.ring-fallback')?.removeAttribute('hidden');
-        }
-        else stop = result;
-      });
-    },
-    { rootMargin: '200px' },
-  );
-  observer.observe(canvas);
-  onCleanup(() => observer.disconnect());
 };

@@ -24,7 +24,7 @@ npm run check:links   # after a build: pages in dist/ point only at things that 
 
 ## Content
 
-- `src/data/site.json` — texts, story cards, experience, the "some big projects" picks, contacts (edit via Keystatic → Site content).
+- `src/data/site.json` — texts, accordion, experience, the "some big projects" picks, contacts (edit via Keystatic → Site content).
 - `src/data/projects/*.json` — case studies (Keystatic → Projects).
 - Schema: `keystatic.config.ts`.
 
@@ -87,5 +87,5 @@ Astro, the adapter and wrangler together, move the project to Workers, and re-ch
 ## Notes
 
 - Images edited in Keystatic are stored by field path: `public/images/site/` for Site content and `public/images/projects/<slug>/` for each project. Keystatic renames files on the first save; that is expected.
-- The About hero shows the story cards on a WebGL ring (three.js, loaded lazily); without WebGL they fall back to a horizontal scroll-snap row.
+- The competencies under the About hero are `stories` in `src/data/site.json` (Keystatic → Site content → Competencies): large headings with illustrations from 1024px (`components/Competencies.astro`), an accordion below that.
 - `updated-design/` (not committed) holds the approved prototype and handoff the site was rebuilt from.

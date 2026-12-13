@@ -64,17 +64,17 @@ export default config({
             title: fields.text({ label: 'Title' }),
             text: fields.text({ label: 'Text', multiline: true }),
             art: fields.select({
-              label: 'Animated illustration',
+              label: 'Illustration (desktop)',
               defaultValue: 'knight',
               options: [
+                { label: 'Compass', value: 'compass' },
                 { label: 'Knight', value: 'knight' },
                 { label: 'Bridge', value: 'bridge' },
                 { label: 'Folder', value: 'folder' },
-                { label: 'Compass', value: 'compass' },
               ],
             }),
           }),
-          { label: 'Story cards (ring)', itemLabel: (props) => props.fields.title.value || 'Card' },
+          { label: 'Competencies (About)', itemLabel: (props) => props.fields.title.value || 'Item' },
         ),
         experience: fields.array(
           fields.object({

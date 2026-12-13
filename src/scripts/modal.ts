@@ -1,6 +1,6 @@
 import { onCleanup, scrollKit } from './core';
 
-/* Shared behaviour of the two dialogs (the image viewer on case pages and the story sheet on About):
+/* Behaviour of the dialog (the image viewer on case pages):
    focus moves into the dialog and stays there, the page behind it is inert and does not scroll, Escape closes it,
    and focus goes back to whatever opened it. */
 
