@@ -32,25 +32,8 @@ const skills = () => {
   onCleanup(() => window.clearTimeout(timer));
 };
 
-/* ——— hero: words rise from a mask, the CV button explains itself until a file exists ——— */
+/* ——— hero: words rise from a mask ——— */
 const hero = () => {
-  const cv = document.querySelector<HTMLAnchorElement>('#cvBtn');
-  if (cv) {
-    listen(
-      cv,
-      'click',
-      (event: Event) => {
-        if (cv.dataset.file) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        cv.classList.add('tip');
-        clearTimeout((cv as any)._t);
-        (cv as any)._t = setTimeout(() => cv.classList.remove('tip'), 1800);
-      },
-      true,
-    );
-  }
-
   document.querySelectorAll<HTMLElement>('.split').forEach((el) => {
     const words = split(el);
     if (reduce) return;
@@ -63,7 +46,6 @@ const hero = () => {
   if (reduce) return;
   gsap.from('.avatar', { y: 24, scale: 0.8, opacity: 0, duration: 1.1, ease: 'expo.out', delay: 0.05, clearProps: 'transform' });
   gsap.from('.badge', { y: 20, opacity: 0, duration: 1, ease: 'expo.out', delay: 0.15 });
-  gsap.from('.cv-btn', { y: 20, opacity: 0, duration: 1, ease: 'expo.out', delay: 0.9, clearProps: 'transform,opacity' });
   gsap.from('.meetups p', { y: 30, opacity: 0, filter: 'blur(8px)', duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.meetups', start: 'top 75%' } });
   gsap.from('.collage img', { y: 80, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.07, scrollTrigger: { trigger: '.collage', start: 'top 80%' }, clearProps: 'transform,opacity' });
   gsap.from('.f-item', { y: 100, opacity: 0, filter: 'blur(10px)', duration: 1.4, ease: 'expo.out', stagger: 0.15, scrollTrigger: { trigger: '.featured .items', start: 'top 80%' } });

@@ -64,7 +64,6 @@ export const setPill = (name: string) => {
 /* the built page may be days or months old: numbers that depend on today's date are recalculated in the browser */
 const refreshDates = () => {
   const now = new Date();
-  document.querySelectorAll<HTMLElement>('[data-year]').forEach((el) => (el.textContent = String(now.getFullYear())));
   document.querySelectorAll<HTMLElement>('[data-career-start]').forEach((el) => {
     const [year, month = 1, day = 1] = el.dataset.careerStart!.split('-').map(Number);
     let years = now.getFullYear() - year;

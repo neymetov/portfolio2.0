@@ -42,14 +42,12 @@ html.modal-open{overflow:hidden}
 .hero-text>*{pointer-events:auto}
 .avatar{display:block;width:80px;height:80px;margin:0 auto 16px;border-radius:24px;box-shadow:0 12px 30px rgba(0,0,0,.12);transition:transform .5s var(--spring)}
 .avatar:hover{transform:rotate(-4deg) scale(1.06)}
-.cv-btn{position:relative;display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 24px;margin-top:24px;border-radius:999px;background:#fff;color:#000;font-size:16px;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 30px rgba(0,0,0,.08);border:1px solid rgba(0,0,0,.06);transition:transform .4s var(--spring),box-shadow .3s}
+.cv-btn{position:relative;display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 24px;border-radius:999px;background:#fff;color:#000;font-size:16px;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 30px rgba(0,0,0,.08);border:1px solid rgba(0,0,0,.06);transition:transform .4s var(--spring),box-shadow .3s}
 .cv-btn svg{width:18px;height:18px;transition:transform .4s var(--spring)}
 .cv-btn:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(0,0,0,.06),0 16px 40px rgba(0,0,0,.12)}
 .cv-btn:hover svg{transform:translateY(2px)}
 .cv-btn:active{transform:scale(.97)}
-.cv-tip{position:absolute;left:50%;top:calc(100% + 10px);transform:translate(-50%,-4px);white-space:nowrap;font-size:13px;color:#fff;background:#000;padding:6px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
-.cv-btn.tip .cv-tip{opacity:1;transform:translate(-50%,0)}
-.badge{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:#3d3d44;margin-bottom:16px}
+.cv-btn.tip .badge{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:#3d3d44;margin-bottom:16px}
 .badge b{display:inline-grid;place-items:center;min-width:36px;height:28px;padding:0 8px;border-radius:8px;background:#000;color:#fff;font-size:16px;font-weight:500}
 h1{font-weight:700;font-size:clamp(34px,3.7vw,58px);line-height:1.05;letter-spacing:-.03em;max-width:980px;margin:0 auto;text-wrap:balance}
 h1 .pink{color:var(--pink)}
@@ -142,7 +140,6 @@ h1 .pink{color:var(--pink)}
 
 /* footer */
 footer{padding:80px 6vw 130px;overflow:hidden;text-align:center}
-footer small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
 
 /* bottom tab bar */
 .pill{position:fixed;z-index:55;left:50%;bottom:calc(var(--frame) + 22px);transform:translateX(-50%);display:flex;padding:5px;border-radius:999px;background:rgba(255,255,255,.3);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);border:1px solid rgba(255,255,255,.6);box-shadow:0 10px 30px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.04)}
@@ -175,7 +172,7 @@ footer small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
   .avatar{width:84px;height:84px;border-radius:22px;margin-bottom:12px}
   .badge{font-size:14px;margin-bottom:14px}.badge b{height:26px;min-width:32px;font-size:15px}
   h1{font-size:31px;line-height:1.06}
-  .cv-btn{height:44px;padding:0 20px;font-size:15px;margin-top:18px}
+  .cv-btn{height:44px;padding:0 20px;font-size:15px}
   .display{font-size:52px}
   .exp-stage{gap:20px;justify-content:center;padding-top:56px}
   .exp-copy h3{font-size:24px}.exp-copy strong{font-size:16px}.exp-copy p{font-size:13px}
@@ -286,8 +283,7 @@ footer small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
 .theme-dark .pill{background:rgba(20,30,60,.4);border-color:rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.18)}
 .theme-dark .pill a{color:rgba(243,237,230,.75)}.theme-dark .pill a.on{color:#0d1733}
 .theme-dark .pill .ind{background:var(--frame-ink,#fff)!important}
-.theme-dark footer{color:#f3ede6}.theme-dark footer small{color:rgba(243,237,230,.6)}
-.theme-dark .cursor{background:#f3ede6}.theme-dark .cursor.big{background:#d1b29f;color:#0d1733}
+.theme-dark footer{color:#f3ede6}.theme-dark .theme-dark .cursor{background:#f3ede6}.theme-dark .cursor.big{background:#d1b29f;color:#0d1733}
 .lb-pad{max-width:1240px;margin-left:auto;margin-right:auto;padding-left:6vw;padding-right:6vw}
 .lb-pad-x{max-width:1240px;margin-left:auto;margin-right:auto;padding-left:6vw;padding-right:6vw}
 .lb-h2{font-size:clamp(36px,4vw,60px);font-weight:700;letter-spacing:-.03em;line-height:1;margin-bottom:48px}

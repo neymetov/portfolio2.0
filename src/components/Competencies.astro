@@ -15,7 +15,6 @@ const ART = {
 const ORDER = Object.keys(ART);
 const rank = (art?: string) => (ORDER.indexOf(art ?? '') + 1 || ORDER.length + 1);
 const list = [...items].sort((a, b) => rank(a.art) - rank(b.art));
-const start = Math.max(0, list.findIndex((item) => item.art === 'knight'));
 ---
 <section class="comp" aria-label="What I do">
   {list.map((item, i) => {
@@ -24,9 +23,9 @@ const start = Math.max(0, list.findIndex((item) => item.art === 'knight'));
     const height = art?.em ?? 0;
     const width = art ? (height * art.vw) / art.vh : 0;
     return (
-      <div class:list={['comp-item', { on: i === start }]} style={`--aw:${width.toFixed(3)};--ah:${height}`}>
+      <div class="comp-item" style={`--aw:${width.toFixed(3)};--ah:${height}`}>
         <h2 class="comp-h">
-          <button type="button" id={`comp-h${i}`} aria-expanded={i === start ? 'true' : 'false'} aria-controls={`comp-d${i}`} aria-label={item.title}>
+          <button type="button" id={`comp-h${i}`} aria-expanded="false" aria-controls={`comp-d${i}`} aria-label={item.title}>
             <span>{first}</span>
             <span class="comp-slot">
               {art && (

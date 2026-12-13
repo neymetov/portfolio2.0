@@ -82,7 +82,11 @@ const activeTab = page === 'case' || page === 'notfound' ? 'works' : page;
     </div>
 
     <footer>
-      <strong>{site.name}</strong><small>All rights reserved © <span data-year>{new Date().getFullYear()}</span></small>
+      {/* without an uploaded file the button explains itself with the "coming soon" tip */}
+      <a class="cv-btn" href={site.cv || undefined} data-todo={site.cv ? undefined : 'CV file'} {...(site.cv ? { target: '_blank', rel: 'noopener' } : {})}>
+        Download CV
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+      </a>
     </footer>
 
     <nav class="pill" id="pill" aria-label="Site" transition:persist>

@@ -30,11 +30,6 @@ const fan = [
         <img class="avatar" src={`${art}/avatar.webp`} alt={site.name} width="80" height="80" />
         <div class="badge"><b data-career-start={careerStart}>{yearsSince(careerStart)}</b>years of experience</div>
         <h1 class="split">{site.heroLead} <span class="pink">{site.heroAccent}</span></h1>
-        <a class="cv-btn" id="cvBtn" href={site.cv || '#cv'} data-file={site.cv} {...(site.cv ? { target: '_blank', rel: 'noopener' } : {})}>
-          Download CV
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-          <span class="cv-tip">CV file coming soon</span>
-        </a>
       </div>
     </section>
 
@@ -42,8 +37,8 @@ const fan = [
 
     {/* phones and tablets: one panel is open at a time, the shared name does it without any script */}
     <section class="skills" aria-label="What I do">
-      {site.stories.map((story, i) => (
-        <details class="skill" name="skills" open={i === 1}>
+      {site.stories.map((story) => (
+        <details class="skill" name="skills">
           <summary>
             <span class="skill-title">{story.title}</span>
             <span class="skill-btn" aria-hidden="true">
