@@ -37,15 +37,25 @@ const tabs = [
   { id: 'about', label: 'About', href: '/' },
   { id: 'contacts', label: 'Contacts', href: '/contacts' },
 ] as const;
+/* About, Works and Contacts follow the device's light or dark setting; project pages keep their own colours */
+const autoTheme = page === 'about' || page === 'works' || page === 'contacts';
+const DARK_FRAME = '#22222e';
 const activeTab = page === 'case' || page === 'notfound' ? 'works' : page;
 ---
 <!doctype html>
-<html lang="en" class:list={{ 'theme-dark': theme?.mode === 'dark' }} style={themeStyle}>
+<html lang="en" class:list={{ 'theme-dark': theme?.mode === 'dark', 'auto-theme': autoTheme }} style={themeStyle}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content={theme?.frame ?? '#ff62ed'} />
+    {autoTheme ? (
+      <Fragment>
+        <meta name="theme-color" content="#ff62ed" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content={DARK_FRAME} media="(prefers-color-scheme: dark)" />
+      </Fragment>
+    ) : (
+      <meta name="theme-color" content={theme?.frame ?? '#ff62ed'} />
+    )}
     <link rel="canonical" href={canonical} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:type" content="website" />
@@ -113,6 +123,12 @@ const activeTab = page === 'case' || page === 'notfound' ? 'works' : page;
         tags.forEach((old) => old.remove());
       };
       document.addEventListener('astro:after-swap', syncThemeColor);
+      /* switching the device between light and dark while the page is open */
+      const dark = matchMedia('(prefers-color-scheme: dark)');
+      dark.addEventListener('change', () => syncThemeColor());
+      /* the colour the next page will end up with: its dark frame is only applied by CSS, not written in its tag */
+      const colourOf = (doc: Document) =>
+        dark.matches && doc.documentElement.classList.contains('auto-theme') ? '#22222e' : doc.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content;
       syncThemeColor();
 
       /* the outgoing page blurs away first, then the new one is fetched and swapped in */
@@ -129,7 +145,7 @@ const activeTab = page === 'case' || page === 'notfound' ? 'works' : page;
              When the next page has a different colour, load it with a normal navigation, which always updates the bars. */
           const ua = navigator.userAgent;
           const webkit = /iP(hone|ad|od)/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|Android/.test(ua));
-          const next = event.newDocument?.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content;
+          const next = event.newDocument && colourOf(event.newDocument);
           const current = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content;
           if (webkit && next && current && next.toLowerCase() !== current.toLowerCase()) {
             location.assign(event.to.href);

@@ -50,7 +50,7 @@ export const setPill = (name: string) => {
   if (!pill || !ind || !active) return;
   ind.style.left = `${active.offsetLeft}px`;
   ind.style.width = `${active.offsetWidth}px`;
-  ind.style.background = name === 'contacts' ? 'var(--pink)' : '#000';
+  ind.style.background = name === 'contacts' ? 'var(--pink)' : 'var(--ind, #000)';
   links.forEach((link) => {
     const on = link === active;
     link.classList.toggle('on', on);

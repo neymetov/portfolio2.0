@@ -145,7 +145,7 @@ footer{padding:80px 6vw 130px;overflow:hidden;text-align:center}
 .pill{position:fixed;z-index:55;left:50%;bottom:calc(var(--frame) + 22px);transform:translateX(-50%);display:flex;padding:5px;border-radius:999px;background:rgba(255,255,255,.3);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);border:1px solid rgba(255,255,255,.6);box-shadow:0 10px 30px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.04)}
 .pill a{position:relative;z-index:1;padding:12px 26px;font-size:15px;color:#000;border-radius:999px;transition:color .35s}
 .pill a.on{color:#fff}
-.pill .ind{position:absolute;top:5px;bottom:5px;left:5px;width:80px;border-radius:999px;background:#000;transition:left .6s var(--spring),width .6s var(--spring),background .4s}
+.pill .ind{position:absolute;top:5px;bottom:5px;left:5px;width:80px;border-radius:999px;background:var(--ind,#000);transition:left .6s var(--spring),width .6s var(--spring),background .4s}
 
 /* cursor */
 .cursor{position:fixed;left:0;top:0;z-index:70;pointer-events:none;width:10px;height:10px;border-radius:50%;background:#000;transform:translate(-50%,-50%);transition:width .35s var(--spring),height .35s var(--spring),background .3s;display:grid;place-items:center;color:#fff;font-size:12px}
@@ -166,9 +166,9 @@ footer{padding:80px 6vw 130px;overflow:hidden;text-align:center}
   .frame::before{top:56px}
   .hero-text{padding:calc(56px + 36px) 20px 0}
   .hero{padding-bottom:32px}
-  .skills{padding:0 16px}
+  .skills{padding:0 24px}
   .skill-title{font-size:min(36px,9.4vw)}
-  .skill p{font-size:12px;line-height:16px;padding:16px 0;text-wrap:balance}
+  .skill p{font-size:16px;line-height:22px;padding:16px 0;text-wrap:balance}
   .avatar{width:144px;height:144px;border-radius:40px;margin-bottom:14px}
   .badge{font-size:14px;margin-bottom:14px}.badge b{height:26px;min-width:32px;font-size:15px}
   h1{font-size:31px;line-height:1.06}
@@ -508,5 +508,36 @@ footer{padding:80px 6vw 130px;overflow:hidden;text-align:center}
 .experience h2.display{width:100%;padding:0 16px;text-align:center;text-wrap:balance;font-size:clamp(34px,3.7vw,58px);line-height:1.05}
 @media (max-width:640px){.experience h2.display{font-size:31px;line-height:1.06}}
 /* its empty part may now lie over the block above, which must stay clickable */
-.exp-stage{pointer-events:none}
+.experience,.exp-scroll,.exp-stage{pointer-events:none}
 .exp-stage>*{pointer-events:auto}
+
+/* ——— dark theme: follows the device setting on About, Works and Contacts (html.auto-theme).
+   Project pages are never touched: each has its own colours chosen in the admin. ——— */
+@media screen and (prefers-color-scheme:dark){
+  html.auto-theme{color-scheme:dark;--frame-c:#22222e;--frame-ink:#f3f3f5;--bg:#0a0a0f;--ink:#f3f3f5;--muted:#a1a1ab;--line:rgba(255,255,255,.14);--ind:#f3f3f5}
+  .auto-theme .badge,.auto-theme .meetups p,.auto-theme .c-head p{color:#c4c4cc}
+  .auto-theme .badge b{background:#f3f3f5;color:#0a0a0f}
+  .auto-theme .cv-btn{background:#17171f;color:var(--ink);border-color:var(--line)}
+  .auto-theme .skill[open] .skill-btn{background:#3a3a46;color:#fff}
+  .auto-theme .comp-h button{color:#4b4b56}
+  .auto-theme .comp-item.on button,.auto-theme .comp-desc p{color:var(--ink)}
+  /* experience: a darker rail, and company accents lightened so deep reds and blues stay readable */
+  .auto-theme .track{background:#1c1c25}
+  .auto-theme .yr{color:rgba(255,255,255,.28)}
+  .auto-theme .yr.passed{color:#fff}
+  .auto-theme .exp-copy strong{color:color-mix(in srgb,var(--accent,#a32a5c) 45%,#fff)}
+  .auto-theme .face,.auto-theme .w-img,.auto-theme .preview{background:#1c1c25}
+  .auto-theme .slide.back .face{background:#262631}
+  /* glass bars */
+  .auto-theme .pill,.auto-theme .w-filter{background:rgba(34,34,46,.55);border-color:rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .auto-theme .pill a{color:var(--ink)}
+  .auto-theme .pill a.on{color:#0a0a0f}
+  .auto-theme body[data-page="contacts"] .pill a.on{color:#fff}
+  .auto-theme .w-filter button{color:#c4c4cc}
+  .auto-theme .w-filter button.on{color:#fff}
+  .auto-theme .c-face{box-shadow:0 0 0 6px rgba(255,255,255,.12),0 30px 70px rgba(0,0,0,.5)}
+  .auto-theme .c-card:hover .c-face{box-shadow:0 0 0 6px rgba(255,255,255,.22),0 40px 90px rgba(0,0,0,.6)}
+  .auto-theme .cursor{background:#f3f3f5}
+  .auto-theme .cursor.big{background:var(--pink)}
+  .auto-theme .todo-tip{background:#f3f3f5;color:#0a0a0f}
+}

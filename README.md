@@ -60,6 +60,11 @@ then add it to `wrangler.toml` (`[[kv_namespaces]]` with `binding = "SESSION"`, 
 1. Create a project in Keystatic Cloud and connect this GitHub repository.
 2. Set `PUBLIC_KEYSTATIC_CLOUD_PROJECT=team/project` (see `.env.example`) in the Cloudflare Pages environment variables.
 
+## Dark theme
+
+About, Works and Contacts follow the device's light/dark setting (the block at the end of `src/styles/global.css`).
+Project pages do not: their colours are chosen per project in the admin.
+
 ## Media
 
 Big uploads slow the site down. Keystatic stores whatever is uploaded, so after uploading heavy pictures run:
