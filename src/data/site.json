@@ -1,27 +1,27 @@
 {
   "name": "Elshan Neymatov",
-  "heroLead": "the person who creates the",
+  "heroLead": "I'm a designer who",
   "heroAccent": " ",
   "careerStart": "2013-09-01",
   "cv": "/cv/cv.pdf",
   "stories": [
     {
-      "title": "Design Systems",
+      "title": "builds design systems",
       "text": "I build reusable components and document when to use them, so teams can ship new features without redesigning common patterns.",
       "art": "folder"
     },
     {
-      "title": "Brand & Product",
+      "title": "connects brand & product",
       "text": "I bring product and marketing teams together so the way we talk about the product matches how it looks and works.",
       "art": "bridge"
     },
     {
-      "title": "Team Leadership",
+      "title": "leads teams",
       "text": "I hire designers, match projects to their strengths, and give feedback through regular design reviews.",
       "art": "compass"
     },
     {
-      "title": "Design Strategy",
+      "title": "shapes strategy",
       "text": "I set design priorities based on business goals and user needs. I help the team decide what to tackle first and why.",
       "art": "knight"
     }
