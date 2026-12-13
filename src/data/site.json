@@ -6,14 +6,14 @@
   "cv": "/cv/cv.pdf",
   "stories": [
     {
-      "title": "builds design systems",
-      "text": "I build reusable components and document when to use them, so teams can ship new features without redesigning common patterns.",
-      "art": "folder"
-    },
-    {
       "title": "connects brand & product",
       "text": "I bring product and marketing teams together so the way we talk about the product matches how it looks and works.",
       "art": "bridge"
+    },
+    {
+      "title": "builds design systems",
+      "text": "I build reusable components and document when to use them, so teams can ship new features without redesigning common patterns.",
+      "art": "folder"
     },
     {
       "title": "leads teams",
