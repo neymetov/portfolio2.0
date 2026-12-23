@@ -1,0 +1,5 @@
+---
+const { level = 2, id } = Astro.props;
+const Tag = `h${level}` as 'h2';
+---
+<Tag id={id}><slot />{id && <a class="anchor" href={`#${id}`} aria-label="Link to this section"><span aria-hidden="true">#</span></a>}</Tag>

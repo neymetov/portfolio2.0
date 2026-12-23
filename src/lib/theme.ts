@@ -20,6 +20,10 @@ const PRESETS = {
   dark: { frame: '#22222e', bg: '#0a0a0f', text: '#f3f3f5', accent: '#ff62ed' },
 };
 
+/** The starting colours the admin offers for the "custom" look of a case page and of an article. */
+export const CASE_COLOURS = { frame: '#20346d', bg: '#0d1733', text: '#f3ede6', accent: '#d1b29f' };
+export const POST_COLOURS = { frame: '#000000', bg: '#f3f3f3', text: '#000000', accent: '#ff0000' };
+
 type Rgb = [number, number, number];
 const rgb = (hex: string): Rgb => {
   const h = hex.replace('#', '');

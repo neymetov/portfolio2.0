@@ -65,6 +65,26 @@ then add it to `wrangler.toml` (`[[kv_namespaces]]` with `binding = "SESSION"`, 
 About, Works and Contacts follow the device's light/dark setting (the block at the end of `src/styles/global.css`).
 Project pages do not: their colours are chosen per project in the admin.
 
+## Blog
+
+Articles live in Keystatic → Content → **Blog posts** (files in `src/data/posts/*.mdoc`). The list is at `/blog`, the three newest
+are also on the About page ("from the blog"). There is no tab for the blog in the bottom bar.
+
+- **Status.** *Draft* is the default: the article is not on the site at all (no page, no list, no sitemap or feed). *Ready* publishes it,
+  but only when it is complete: a title, a description (up to 160 characters), a cover and the cover's alt text. An incomplete Ready
+  article is left out and the build log says why (`[blog] "slug" is Ready but not published: …`).
+  `npm run dev` shows drafts with a "Draft" mark.
+- **URL address.** Short, Latin letters. Do not change it after publishing: the link would break.
+- **Pictures.** Cover 1600 × 900, WebP or AVIF, up to 300 KB (`npm run check` fails for a published cover above that).
+  Share image (optional) 1200 × 630. Pictures inside the text: up to about 2000 px wide, WebP; always fill in the alt text.
+  Video: mp4 without sound, up to 1920 px wide, Fast Start (see Media below).
+- **Blocks.** Headings (H2 and H3), lists, a quote, links, code and tables are plain text formatting. Own blocks, from the **+** menu:
+  *Figure* (picture, alt text, caption, text-column or wide), *Stats* (2–5 numbers with captions), *Callout* (one important thought),
+  *Video* (silent, loaded when it comes into view, with a description).
+- **Colours.** Each article has its own page colours, like a project (Light, Dark or custom). The default is black frame,
+  light grey page, red accent. Red is only used for decoration: links are black and underlined, which keeps the text readable.
+- **Contents list.** Appears by itself from four H2 headings.
+
 ## Media
 
 Big uploads slow the site down. Keystatic stores whatever is uploaded, so after uploading heavy pictures run:

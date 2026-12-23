@@ -39,7 +39,7 @@ export const setupShell = () => {
 
 const currentTab = () => {
   const page = document.body.dataset.page;
-  return page === 'case' || page === 'notfound' ? 'works' : page || 'about';
+  return page === 'case' || page === 'notfound' ? 'works' : page === 'blog' || page === 'post' ? 'about' : page || 'about';
 };
 
 export const setPill = (name: string) => {

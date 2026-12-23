@@ -1,0 +1,6 @@
+---
+import { imageSizeOf } from '../../lib/image-size';
+const { src, alt = '', title } = Astro.props;
+const size = await imageSizeOf(src);
+---
+<img src={src} alt={alt} title={title} loading="lazy" decoding="async" width={size?.width} height={size?.height} />

@@ -1,0 +1,5 @@
+---
+const { href, title } = Astro.props;
+const external = /^https?:\/\//.test(href ?? '') && !/^https?:\/\/(www\.)?neymetov\.com/.test(href);
+---
+<a href={href} title={title} {...(external ? { rel: 'noopener noreferrer' } : {})}><slot /></a>

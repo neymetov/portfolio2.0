@@ -1,0 +1,10 @@
+---
+// Numbers with captions, as real text. Used by articles and by case pages.
+interface Props { items: { value: string; label: string }[] }
+const { items } = Astro.props;
+---
+{items.length > 0 && (
+  <dl class="stats" style={`--n:${items.length}`}>
+    {items.map((item) => <div class="stat"><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+  </dl>
+)}

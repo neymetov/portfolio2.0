@@ -1,0 +1,9 @@
+---
+import { imageSizeOf } from '../../lib/image-size';
+const { src, alt, caption, width = 'text' } = Astro.props;
+const size = await imageSizeOf(src);
+---
+<figure class:list={['post-fig', { wide: width === 'wide' }]} data-reveal>
+  <img src={src} alt={alt} loading="lazy" decoding="async" width={size?.width} height={size?.height} />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

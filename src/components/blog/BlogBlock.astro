@@ -1,0 +1,18 @@
+---
+import PostCard from './PostCard.astro';
+import type { Post } from '../../lib/posts';
+
+// The latest articles on the About page. Without any published article the block is not on the page at all.
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+const latest = posts.slice(0, 3);
+---
+{latest.length > 0 && (
+  <section class="blogs" aria-labelledby="blogsTitle">
+    <h2 class="display" id="blogsTitle">from the <em>blog</em></h2>
+    <div class="blog-list" style={`--n:${latest.length}`}>
+      {latest.map((post) => <PostCard post={post} />)}
+    </div>
+    <a class="pill-btn" href="/blog">all articles</a>
+  </section>
+)}

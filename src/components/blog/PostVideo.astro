@@ -1,0 +1,6 @@
+---
+const { src, poster, description } = Astro.props;
+---
+<figure class="post-fig wide post-video">
+  <video data-src={src} poster={poster || undefined} data-play muted loop playsinline preload="none" disablepictureinpicture aria-label={description}></video>
+</figure>
