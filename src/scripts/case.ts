@@ -1,6 +1,6 @@
 import { openModal, freeVideo } from './modal';
 import { ScrollTrigger } from './scroll';
-import { enter, fine, gsap, hoverCursor, listen, onCleanup, reduce, refresh, tilt } from './core';
+import { blur, dur, enter, fine, gsap, hoverCursor, listen, onCleanup, reduce, refresh, stag, tilt, unblur } from './core';
 
 interface Media {
   img?: string;
@@ -63,7 +63,7 @@ const simple = (view: HTMLElement) => {
       open();
     });
   });
-  enter(view.querySelectorAll('.cs-back, .cs-intro > *, .cs-tile, .cs-next'), { stagger: 0.07 });
+  enter(view.querySelectorAll('.cs-back, .cs-intro > *, .cs-tile, .cs-next'), { stagger: stag(0.07) });
 };
 
 /* ——— landing: theme + blocks, each block owns its motion ——— */
@@ -93,13 +93,13 @@ const landing = (view: HTMLElement) => {
   if (!reduce) {
     const hero = q('.lb-hero');
     if (hero) {
-      gsap.fromTo(q('.lb-hero-media'), { scale: 1.12 }, { scale: 1, duration: 1.6, ease: 'expo.out' });
+      gsap.fromTo(q('.lb-hero-media'), { scale: 1.12 }, { scale: 1, duration: dur(1.6), ease: 'expo.out' });
       const scrub = { trigger: '.lb-hero', start: 'top top', end: 'bottom top', scrub: true };
       gsap.fromTo(q('.lb-hero-text'), { yPercent: 0 }, { yPercent: -40, opacity: 0, ease: 'none', scrollTrigger: scrub });
     }
     /* every block animates on its own trigger: a project can use the same block several times */
     const reveal = (selector: string, from: gsap.TweenVars, container: string | null, start = 'top 85%', extra: gsap.TweenVars = {}) => {
-      const to = { y: 0, yPercent: 0, opacity: 1, duration: 1.1, ease: 'expo.out', ...extra };
+      const to = { y: 0, yPercent: 0, opacity: 1, duration: dur(1.1), ease: 'expo.out', ...extra };
       if (container) {
         all(container).forEach((box) => {
           const items = [...box.querySelectorAll(selector)];
@@ -109,13 +109,13 @@ const landing = (view: HTMLElement) => {
         all(selector).forEach((el) => gsap.fromTo(el, from, { ...to, scrollTrigger: { trigger: el, start } }));
       }
     };
-    reveal('.lb-statement', { y: 40, opacity: 0 }, null, 'top 80%', { duration: 1.2 });
-    reveal('.lb-meta > div', { y: 24, opacity: 0 }, '.lb-meta', 'top 85%', { duration: 1, stagger: 0.08 });
-    reveal('.lb-story', { y: 120, rotate: 0, opacity: 0 }, '.lb-fan', 'top 85%', { duration: 1.2, stagger: 0.08, clearProps: 'transform,opacity' });
-    reveal('.lb-text-p', { y: 40, opacity: 0 }, '.lb-text', 'top 85%', { duration: 1.2, stagger: 0.1 });
-    reveal('.lb-reel', { y: 60, opacity: 0 }, '.lb-reels-row', 'top 88%', { duration: 1.2, stagger: 0.12 });
-    reveal('.lb-wide-fig', { y: 60, opacity: 0 }, null, 'top 90%', { duration: 1.2 });
-    reveal('figure', { y: 60, opacity: 0 }, '.lb-gallery-grid', 'top 85%', { duration: 1.2, stagger: 0.1 });
+    reveal('.lb-statement', { y: 40, opacity: 0 }, null, 'top 80%', { duration: dur(1.2) });
+    reveal('.lb-meta > div', { y: 24, opacity: 0 }, '.lb-meta', 'top 85%', { duration: dur(1), stagger: stag(0.08) });
+    reveal('.lb-story', { y: 120, rotate: 0, opacity: 0 }, '.lb-fan', 'top 85%', { duration: dur(1.2), stagger: stag(0.08), clearProps: 'transform,opacity' });
+    reveal('.lb-text-p', { y: 40, opacity: 0 }, '.lb-text', 'top 85%', { duration: dur(1.2), stagger: stag(0.1) });
+    reveal('.lb-reel', { y: 60, opacity: 0 }, '.lb-reels-row', 'top 88%', { duration: dur(1.2), stagger: stag(0.12) });
+    reveal('.lb-wide-fig', { y: 60, opacity: 0 }, null, 'top 90%', { duration: dur(1.2) });
+    reveal('figure', { y: 60, opacity: 0 }, '.lb-gallery-grid', 'top 85%', { duration: dur(1.2), stagger: stag(0.1) });
 
     /* zoom: an inset, rounded image opens to the full sheet while scrolling */
     const phone = innerWidth <= 640;
@@ -169,7 +169,7 @@ const openLightbox = (items: Media[], start: number) => {
     }
     stage.appendChild(node);
     count.textContent = `${index + 1} / ${items.length}`;
-    if (!reduce) gsap.fromTo(node, { scale: 0.94, opacity: 0, filter: 'blur(10px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out' });
+    if (!reduce) gsap.fromTo(node, { scale: 0.94, opacity: 0, ...blur(10) }, { scale: 1, opacity: 1, ...unblur, duration: dur(0.5), ease: 'expo.out' });
   };
   const step = (dir: number) => {
     index = (index + dir + items.length) % items.length;

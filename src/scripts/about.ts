@@ -1,6 +1,6 @@
 import { ScrollTrigger } from './scroll';
 import { competencies } from './competencies';
-import { fine, gsap, hoverCursor, listen, onCleanup, reduce, refresh, scrollToY, split } from './core';
+import { blur, dur, fine, gsap, hoverCursor, lite, listen, onCleanup, reduce, refresh, scrollToY, split, stag } from './core';
 
 interface Job {
   year: string;
@@ -38,18 +38,18 @@ const hero = () => {
     const words = split(el);
     if (reduce) return;
     const timeline = gsap.timeline({ paused: true });
-    words.forEach((word, i) => timeline.fromTo(word, { yPercent: 110, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 1.1, ease: 'expo.out' }, i * 0.045));
-    if (el.tagName === 'H1') timeline.delay(0.3).play();
+    words.forEach((word, i) => timeline.fromTo(word, { yPercent: 110, rotate: 4 }, { yPercent: 0, rotate: 0, duration: dur(1.1), ease: 'expo.out' }, i * (lite ? 0.02 : 0.045)));
+    if (el.tagName === 'H1') timeline.delay(lite ? 0.05 : 0.3).play();
     else ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: () => timeline.play() });
   });
 
   if (reduce) return;
-  gsap.from('.avatar', { y: 24, scale: 0.8, opacity: 0, duration: 1.1, ease: 'expo.out', delay: 0.05, clearProps: 'transform' });
-  gsap.from('.badge', { y: 20, opacity: 0, duration: 1, ease: 'expo.out', delay: 0.15 });
-  gsap.from('.meetups p', { y: 30, opacity: 0, filter: 'blur(8px)', duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.meetups', start: 'top 75%' } });
-  gsap.from('.collage img', { y: 80, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.07, scrollTrigger: { trigger: '.collage', start: 'top 80%' }, clearProps: 'transform,opacity' });
-  gsap.from('.f-item', { y: 100, opacity: 0, filter: 'blur(10px)', duration: 1.4, ease: 'expo.out', stagger: 0.15, scrollTrigger: { trigger: '.featured .items', start: 'top 80%' } });
-  gsap.from('.services a', { y: 40, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.07, scrollTrigger: { trigger: '.services', start: 'top 85%' } });
+  gsap.from('.avatar', { y: 24, scale: 0.8, opacity: 0, duration: dur(1.1), ease: 'expo.out', delay: 0.05, clearProps: 'transform' });
+  gsap.from('.badge', { y: 20, opacity: 0, duration: dur(1), ease: 'expo.out', delay: lite ? 0.05 : 0.15 });
+  gsap.from('.meetups p', { y: 30, opacity: 0, ...blur(8), duration: dur(1.2), ease: 'expo.out', scrollTrigger: { trigger: '.meetups', start: 'top 75%' } });
+  gsap.from('.collage img', { y: lite ? 40 : 80, opacity: 0, duration: dur(1.2), ease: 'expo.out', stagger: stag(0.07), scrollTrigger: { trigger: '.collage', start: 'top 80%' }, clearProps: 'transform,opacity' });
+  gsap.from('.f-item', { y: lite ? 50 : 100, opacity: 0, ...blur(10), duration: dur(1.4), ease: 'expo.out', stagger: stag(0.15), scrollTrigger: { trigger: '.featured .items', start: 'top 80%' } });
+  gsap.from('.services a', { y: 40, opacity: 0, duration: dur(1), ease: 'expo.out', stagger: stag(0.07), scrollTrigger: { trigger: '.services', start: 'top 85%' } });
 };
 
 /* ——— experience: a sticky timeline whose active place follows the scroll ——— */

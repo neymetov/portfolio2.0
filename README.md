@@ -89,6 +89,13 @@ The remaining `npm audit` findings are fixed only by Astro 6/7 and `@astrojs/clo
 and target Cloudflare *Workers* instead of Pages (a different deploy setup). Before attempting that: upgrade Node, then
 Astro, the adapter and wrangler together, move the project to Workers, and re-check `/keystatic`.
 
+## Motion on phones
+
+On touch screens (`!(hover:hover) and (pointer:fine)`, see `lite` in `src/scripts/core.ts`) the animations are lighter: no blur,
+about half the durations, the staggers between items are capped, and the next page is fetched while the old one fades out.
+A tap on a tab shows the new page after about 0.16 s and it has settled after about 0.7 s (on desktop: 0.36 s and 1.5 s).
+New animations should use the helpers `dur()`, `stag()`, `blur()` and `unblur` from `core.ts` so that they follow this rule.
+
 ## Notes
 
 - Images edited in Keystatic are stored by field path: `public/images/site/` for Site content and `public/images/projects/<slug>/` for each project. Keystatic renames files on the first save; that is expected.

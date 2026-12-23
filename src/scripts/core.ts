@@ -7,6 +7,17 @@ export { gsap };
 export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
 
+/* Phones and tablets get lighter motion: no blur (heavy for their graphics chips), roughly half the durations,
+   and the stagger between items is capped, so a page settles in about half a second. Desktop is unchanged. */
+export const lite = !fine;
+/** A duration in seconds: shortened on touch screens. */
+export const dur = (seconds: number) => (lite ? Math.max(0.25, seconds * 0.45) : seconds);
+/** A stagger between items: on touch screens the whole run takes at most 0.15 s, however many items. */
+export const stag = (each: number) => (lite ? { amount: 0.15 } : each);
+/** A blur to animate from / to; nothing on touch screens, which fade and slide only. */
+export const blur = (px: number) => (lite ? {} : { filter: `blur(${px}px)` });
+export const unblur = lite ? {} : { filter: 'blur(0px)' };
+
 /** Smooth scrolling and scroll-linked animation live in ./scroll, which only the pages that need them load.
  *  Once loaded it registers itself here, so shared code can use it when it exists and skip it when it does not. */
 export const scrollKit: { current: { lenis: Lenis | null; ScrollTrigger: typeof ScrollTrigger } | null } = { current: null };
@@ -108,7 +119,7 @@ export const enter = (targets: gsap.TweenTarget, vars: gsap.TweenVars = {}) => {
   if (reduce) return;
   gsap.fromTo(
     targets,
-    { y: 40, opacity: 0, filter: 'blur(8px)' },
-    { y: 0, opacity: 1, filter: 'blur(0px)', duration: 1, ease: 'expo.out', stagger: 0.06, clearProps: 'filter,transform,opacity', ...vars },
+    { y: lite ? 24 : 40, opacity: 0, ...blur(8) },
+    { y: 0, opacity: 1, ...unblur, duration: dur(1), ease: 'expo.out', stagger: stag(0.06), clearProps: 'filter,transform,opacity', ...vars, ...(lite ? { stagger: stag(0.06) } : {}) },
   );
 };

@@ -1,5 +1,5 @@
 import './scroll';
-import { big, enter, fine, gsap, hoverCursor, listen, onCleanup, reduce, refresh, scrollToY, tilt } from './core';
+import { big, blur, dur, enter, fine, gsap, hoverCursor, listen, onCleanup, reduce, refresh, scrollToY, stag, tilt, unblur } from './core';
 
 export const init = () => {
   const wrap = document.querySelector<HTMLElement>('.w-filter');
@@ -40,8 +40,8 @@ export const init = () => {
       if (!instant && !reduce) {
         gsap.fromTo(
           [...show, empty],
-          { y: 30, opacity: 0, scale: 0.96, filter: 'blur(10px)' },
-          { y: 0, opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.8, ease: 'expo.out', stagger: 0.07, clearProps: 'filter,transform,opacity' },
+          { y: 30, opacity: 0, scale: 0.96, ...blur(10) },
+          { y: 0, opacity: 1, scale: 1, ...unblur, duration: dur(0.8), ease: 'expo.out', stagger: stag(0.07), clearProps: 'filter,transform,opacity' },
         );
       }
     };
@@ -51,10 +51,10 @@ export const init = () => {
       y: -16,
       opacity: 0,
       scale: 0.97,
-      filter: 'blur(10px)',
-      duration: 0.28,
+      ...blur(10),
+      duration: dur(0.28),
       ease: 'power2.in',
-      stagger: 0.03,
+      stagger: stag(0.03),
       onComplete: () => {
         gsap.set(visible, { clearProps: 'all' });
         apply();
