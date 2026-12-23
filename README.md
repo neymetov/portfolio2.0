@@ -97,6 +97,18 @@ are also on the About page ("from the blog"). There is no tab for the blog in th
   light grey page, red accent. Red is only used for decoration: links are black and underlined, which keeps the text readable.
 - **Contents list.** Appears by itself from four H2 headings.
 
+## Search and AI search
+
+- `sitemap.xml` (every public page; articles carry the date of the last change) and `rss.xml` (published articles) are built with the site.
+  Drafts, `/keystatic`, `/api` and the 404 page are never in them. `npm run check:links` fails if a page is missing from the sitemap or a draft leaks.
+- `public/robots.txt` keeps the site open, closes `/keystatic` and `/api/`, names `OAI-SearchBot` (ChatGPT search) and has the `Sitemap:` line.
+  `GPTBot` (model training) is allowed; to close the site to it, change its `Allow: /` to `Disallow: /`.
+- **Cloudflare can override robots.txt.** In the Cloudflare dashboard, under AI Crawl Control (or Security → Bots), make sure
+  "Managed robots.txt" and "Block AI bots" are off, or your own file is not what bots get.
+- Structured data: a `Person` on the home page (name, photo, social links), a `BlogPosting` on every article. Only what is visible on the page.
+  Article pages also carry `og:type=article` with dates and author. Every page has one H1 and a clean canonical address (no `.html`, no trailing slash).
+- The whole text of an article is in the built HTML, no JavaScript needed. A cover must be 300 KB or less.
+
 ## Media
 
 Big uploads slow the site down. Keystatic stores whatever is uploaded, so after uploading heavy pictures run:

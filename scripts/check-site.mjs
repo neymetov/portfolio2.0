@@ -81,8 +81,27 @@ if (mode === 'assets') {
       }
     }
   }
+  // search: every public page is in the sitemap and only those; robots.txt points to it and keeps the admin closed
+  const pages = walk(dist).filter((f) => f.endsWith('.html') && !f.endsWith('/404.html')).map((f) => '/' + f.slice(dist.length + 1).replace(/\.html$/, '').replace(/^index$/, ''));
+  const sitemapFile = join(dist, 'sitemap.xml');
+  if (!existsSync(sitemapFile)) note(dist, 'sitemap.xml is missing');
+  else {
+    const locs = [...readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+    for (const page of pages) if (!locs.includes(page)) note(sitemapFile, `does not list ${page}`);
+    for (const loc of locs) if (!pages.includes(loc)) note(sitemapFile, `lists ${loc}, which is not a built page`);
+    for (const loc of locs) if (/keystatic|^\/api/.test(loc)) note(sitemapFile, `lists ${loc}`);
+  }
+  if (!existsSync(join(dist, 'rss.xml'))) note(dist, 'rss.xml is missing');
+  const robots = existsSync(join(dist, 'robots.txt')) ? readFileSync(join(dist, 'robots.txt'), 'utf8') : '';
+  if (!/^Sitemap:\s*https:\/\/\S+\/sitemap\.xml/m.test(robots)) note(dist, 'robots.txt has no Sitemap line');
+  if (!/OAI-SearchBot/.test(robots)) note(dist, 'robots.txt does not name OAI-SearchBot');
+  if (!/Disallow:\s*\/keystatic/.test(robots)) note(dist, 'robots.txt does not close /keystatic');
+
   for (const file of walk(dist).filter((f) => f.endsWith('.html'))) {
     const html = readFileSync(file, 'utf8');
+    // one H1 per page
+    const h1 = (html.match(/<h1[\s>]/g) ?? []).length;
+    if (h1 !== 1) note(file, `has ${h1} <h1> elements, it must have exactly one`);
     // the canonical address and og:url are what search engines and messengers keep: never a file name
     for (const match of html.matchAll(/<link rel="canonical" href="([^"]+)"|<meta property="og:url" content="([^"]+)"/g)) {
       const url = match[1] ?? match[2];

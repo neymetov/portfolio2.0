@@ -6,6 +6,7 @@ import { formatDate, isoDate, nextPostIn, tocItems } from '../../lib/post-rules'
 import { projects } from '../../lib/projects';
 import { POST_COLOURS, resolveTheme } from '../../lib/theme';
 import { shortText } from '../../lib/share';
+import { blogPostingJsonLd } from '../../lib/seo';
 import site from '../../lib/site';
 import type { Post } from '../../lib/posts';
 
@@ -21,6 +22,8 @@ const cover = await imageSizeOf(data.cover);
 const next = nextPostIn(posts, post.slug);
 const related = data.relatedProject ? projects.find((project) => project.slug === data.relatedProject) : undefined;
 const description = shortText(data.description);
+const origin = (Astro.site ?? Astro.url).toString();
+const jsonLd = blogPostingJsonLd(origin, post, { name: site.name });
 const modified = data.updatedAt ? isoDate(data.updatedAt) : undefined;
 ---
 <BaseLayout
@@ -31,6 +34,7 @@ const modified = data.updatedAt ? isoDate(data.updatedAt) : undefined;
   description={description}
   image={data.shareImage || data.cover || undefined}
   ogType="article"
+  jsonLd={[jsonLd]}
   article={{ published: isoDate(data.publishedAt), modified, author: site.name, section: data.topic }}
 >
   <main id="view-post" class="view post-view" style={style} data-slug={post.slug}>

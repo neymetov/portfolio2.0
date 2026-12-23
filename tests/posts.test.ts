@@ -59,3 +59,52 @@ test('picture sizes are read from the file header', () => {
   assert.deepEqual(parseImageSize(gif), { width: 1600, height: 900 });
   assert.equal(parseImageSize(new Uint8Array(40)), null);
 });
+
+import { blogPostingJsonLd, buildRss, buildSitemap, personJsonLd, xmlEscape } from '../src/lib/seo';
+
+test('the sitemap lists absolute, clean addresses with optional dates', () => {
+  const xml = buildSitemap('https://example.com/', [{ path: '/' }, { path: '/works/' }, { path: '/blog/a', lastmod: '2026-01-02' }]);
+  assert.match(xml, /<loc>https:\/\/example\.com\/<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/example\.com\/works<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/example\.com\/blog\/a<\/loc><lastmod>2026-01-02<\/lastmod>/);
+  assert.ok(!xml.includes('keystatic') && !xml.includes('/api'));
+});
+
+test('the feed escapes text and uses the article address as its id', () => {
+  const xml = buildRss('https://example.com', { name: 'A & B', description: 'd' }, [{ slug: 'x', data: { title: 'Tom & "Jerry"', description: '<b>', publishedAt: new Date('2026-01-10'), topic: 'Craft' } }]);
+  assert.match(xml, /<title>A &amp; B — Blog<\/title>/);
+  assert.match(xml, /<title>Tom &amp; &quot;Jerry&quot;<\/title>/);
+  assert.match(xml, /<guid isPermaLink="true">https:\/\/example\.com\/blog\/x<\/guid>/);
+  assert.match(xml, /<description>&lt;b&gt;<\/description>/);
+  assert.equal(xmlEscape(`<&>"'`), '&lt;&amp;&gt;&quot;&apos;');
+});
+
+test('structured data holds only what the page shows', () => {
+  const person = personJsonLd('https://example.com', { name: 'N', image: '/me.webp', links: ['https://a.example', undefined, ''] });
+  assert.deepEqual(person.sameAs, ['https://a.example']);
+  assert.equal(person.image, 'https://example.com/me.webp');
+  const post = blogPostingJsonLd('https://example.com', { slug: 's', data: data({ updatedAt: new Date('2026-02-01'), topic: 'Craft' }) }, { name: 'N' });
+  assert.equal(post['@type'], 'BlogPosting');
+  assert.equal(post.datePublished, '2026-01-10');
+  assert.equal(post.dateModified, '2026-02-01');
+  assert.equal(post.image, 'https://example.com/images/posts/a.webp');
+  assert.equal(post.mainEntityOfPage['@id'], 'https://example.com/blog/s');
+  assert.equal(blogPostingJsonLd('https://example.com', { slug: 's', data: data() }, { name: 'N' }).dateModified, undefined);
+});
+
+import { POST_COLOURS, contrast, mix, resolveTheme } from '../src/lib/theme';
+
+test('body and secondary text keep a 4.5:1 contrast in every ready-made theme and in the article default', () => {
+  for (const input of [{ discriminant: 'light' as const }, { discriminant: 'dark' as const }, { discriminant: 'custom' as const, value: POST_COLOURS }]) {
+    const theme = resolveTheme(input);
+    assert.ok(contrast(theme.text, theme.bg) >= 4.5, `${input.discriminant}: text on page`);
+    // the secondary colour is the text colour at 62% over the page
+    assert.ok(contrast(mix(theme.bg, theme.text, 0.62), theme.bg) >= 4.5, `${input.discriminant}: secondary text on page`);
+    assert.ok(contrast(theme.frameInk, theme.frame) >= 4.5, `${input.discriminant}: title on the frame`);
+  }
+});
+
+test('the red accent is not text colour: on the light page it does not reach 4.5:1', () => {
+  // the reason links are black and underlined in articles
+  assert.ok(contrast(POST_COLOURS.accent, POST_COLOURS.bg) < 4.5);
+});
