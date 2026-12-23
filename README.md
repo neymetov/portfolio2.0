@@ -65,6 +65,18 @@ then add it to `wrangler.toml` (`[[kv_namespaces]]` with `binding = "SESSION"`, 
 About, Works and Contacts follow the device's light/dark setting (the block at the end of `src/styles/global.css`).
 Project pages do not: their colours are chosen per project in the admin.
 
+## Cases (projects)
+
+- **Status.** *Ready* (the default, also for old projects without the field) is published. *Draft* hides the project everywhere:
+  no card on Works, no page, no place in the "next project" chain. `npm run dev` still shows drafts, with a "Draft" mark.
+- **Categories** come from one list, `src/lib/categories.ts`: the admin menu, the filter on Works and the rows on About.
+  Add a category there and it can be chosen in the admin; it shows on Works and About once a project uses it.
+- **Story blocks** for the landing layout: *Story section* (subheading, text with paragraphs, optional picture with alt text and
+  caption, optional link) and *Stats* (2–5 numbers with captions, the same field as in an article). The text is as large as in an article.
+- **Alt texts.** Steps of *Pinned image* have an alt field. *Image fan*: one line per image in "Alt texts", in the same order.
+  Old records with empty alt texts keep working.
+- A draft case with placeholders is `src/data/projects/birds.json` (every gap is marked `[PLACEHOLDER: …]`).
+
 ## Blog
 
 Articles live in Keystatic → Content → **Blog posts** (files in `src/data/posts/*.mdoc`). The list is at `/blog`, the three newest

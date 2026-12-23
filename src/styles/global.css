@@ -288,6 +288,8 @@ footer{padding:80px 6vw 130px;overflow:hidden;text-align:center}
 .lb-pad-x{max-width:1240px;margin-left:auto;margin-right:auto;padding-left:6vw;padding-right:6vw}
 .lb-h2{font-size:clamp(36px,4vw,60px);font-weight:700;letter-spacing:-.03em;line-height:1;margin-bottom:48px}
 .lb-cap{max-width:1240px;margin:16px auto 0;padding:0 6vw;font-size:14px;color:var(--t-muted)}
+figure .lb-cap{padding:0}
+.lb-wide-fig .lb-cap{padding:0 6vw}
 /* the hero is exactly as tall as the uploaded image is at the page width (16:9 until the file tells us otherwise) */
 .lb-hero{position:relative;margin:0 var(--frame);max-height:calc(100svh - 64px - var(--frame));overflow:hidden;border-radius:var(--r) var(--r) 0 0}
 .lb-hero-media{position:relative;width:100%;aspect-ratio:16/9}
@@ -643,3 +645,18 @@ body[data-page="post"] .cursor{display:none!important}
 @media screen and (prefers-color-scheme:dark){
   .auto-theme .blog-card-media{background:#1c1c25}
 }
+
+/* case page: story sections and numbers. The text is as big as in an article; it never animates, so it is readable at once. */
+.lb-section{padding-top:120px;font-size:19px;line-height:1.6}
+.lb-section-h{margin:0 0 .6em;font-size:clamp(30px,3.4vw,44px);line-height:1.1;font-weight:700;letter-spacing:-.02em;text-wrap:balance;max-width:20em}
+.lb-section-body{max-width:32em}
+.lb-section-body p+p{margin-top:1.1em}
+.lb-section-link{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.07em;font-weight:700}
+.lb-section-link:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
+.lb-section-fig{margin:2.2em 0 0}
+.lb-section-fig img{width:100%;height:auto;display:block;border-radius:var(--card-r)}
+.lb-section-fig .lb-cap{margin-top:.7em}
+.lb-stats{padding-top:120px}
+.lb-stats .stats{margin:0}
+.lb-stats .stat dt{color:var(--t-muted)}
+@media (max-width:640px){.lb-section{padding-top:72px;font-size:17.5px}.lb-stats{padding-top:72px}}

@@ -1,4 +1,6 @@
 ---
+import Stats from './Stats.astro';
+import { imageSizeOf } from '../lib/image-size';
 import type { Block } from '../lib/projects';
 
 interface Props { blocks: Block[] }
@@ -6,6 +8,11 @@ const { blocks } = Astro.props;
 const back = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
 // Images are never draggable or clickable on a landing, so they cannot be dragged out or opened in a viewer.
 const still = { draggable: 'false' } as const;
+/* "one line per picture" in the admin: a blank or missing line means no description */
+/* sizes of the pictures in story sections, so the page does not jump while they load */
+const sizes = new Map<string, { width: number; height: number } | null>();
+await Promise.all(blocks.flatMap((block) => (block.discriminant === 'section' && block.value.image ? [imageSizeOf(block.value.image).then((size) => sizes.set(block.value.image!, size))] : [])));
+const altAt = (alts: string | undefined, index: number) => (alts ?? '').split('\n')[index]?.trim() ?? '';
 ---
 {blocks.map((block) => {
   if (block.discriminant === 'hero') {
@@ -51,7 +58,7 @@ const still = { draggable: 'false' } as const;
             <div class="lb-pin-img">
               {b.video
                 ? <video data-src={b.video} poster={b.poster || undefined} data-play muted loop playsinline preload="none" disablepictureinpicture controlslist="nodownload noremoteplayback"></video>
-                : b.steps.map((step, i) => step.image && <img src={step.image} alt="" class={i ? '' : 'on'} {...still} />)}
+                : b.steps.map((step, i) => step.image && <img src={step.image} alt={step.alt ?? ''} class={i ? '' : 'on'} {...still} />)}
               <div class="lb-progress">{b.steps.map(() => <i></i>)}</div>
             </div>
           </div>
@@ -59,7 +66,7 @@ const still = { draggable: 'false' } as const;
             {b.steps.map((step, i) => (
               <li class:list={['lb-step', { on: i === 0 }]}>
                 <h3>{step.heading}</h3>{step.text && <p>{step.text}</p>}
-                {!b.video && step.image && <img class="lb-step-img" src={step.image} alt="" loading="lazy" {...still} />}
+                {!b.video && step.image && <img class="lb-step-img" src={step.image} alt={step.alt ?? ''} loading="lazy" {...still} />}
               </li>
             ))}
           </ol>
@@ -75,7 +82,7 @@ const still = { draggable: 'false' } as const;
         {b.title && <h2 class="lb-h2 lb-pad-x">{b.title}</h2>}
         <div class="lb-fan">
           {b.images.map((src, i) => (
-            <figure class="lb-story" style={`--i:${i};--n:${b.images.length}`}><img src={src} alt="" loading="lazy" {...still} /></figure>
+            <figure class="lb-story" style={`--i:${i};--n:${b.images.length}`}><img src={src} alt={altAt(b.alts, i)} loading="lazy" {...still} /></figure>
           ))}
         </div>
       </section>
@@ -87,9 +94,9 @@ const still = { draggable: 'false' } as const;
     return (
       <section class="lb-wide lb-pad">
         <figure class="lb-wide-fig">
-          {b.video ? <video data-src={b.video} poster={b.image || undefined} data-play muted loop playsinline preload="none" disablepictureinpicture controlslist="nodownload noremoteplayback"></video> : <img src={b.image} alt={b.alt} loading="lazy" {...still} />}
+          {b.video ? <video data-src={b.video} poster={b.image || undefined} data-play muted loop playsinline preload="none" disablepictureinpicture controlslist="nodownload noremoteplayback" aria-label={b.alt || undefined}></video> : <img src={b.image} alt={b.alt} loading="lazy" {...still} />}
+          {b.caption && <figcaption class="lb-cap">{b.caption}</figcaption>}
         </figure>
-        {b.caption && <figcaption class="lb-cap">{b.caption}</figcaption>}
       </section>
     );
   }
@@ -99,6 +106,37 @@ const still = { draggable: 'false' } as const;
     return (
       <section class="lb-text lb-pad">
         {paragraphs.map((line) => <p class="lb-text-p">{line}</p>)}
+      </section>
+    );
+  }
+  if (block.discriminant === 'section') {
+    const b = block.value;
+    const paragraphs = (b.text ?? '').split(/\n+/).map((line) => line.trim()).filter(Boolean);
+    if (!b.heading && !paragraphs.length) return null;
+    const size = b.image ? sizes.get(b.image) : null;
+    return (
+      <section class="lb-section lb-pad">
+        {b.heading && <h2 class="lb-section-h">{b.heading}</h2>}
+        <div class="lb-section-body">
+          {paragraphs.map((line) => <p>{line}</p>)}
+          {b.linkLabel && b.linkHref && <p><a class="lb-section-link" href={b.linkHref}>{b.linkLabel} <span aria-hidden="true">→</span></a></p>}
+        </div>
+        {b.image && (
+          <figure class="lb-section-fig">
+            <img src={b.image} alt={b.alt ?? ''} loading="lazy" width={size?.width} height={size?.height} {...still} />
+            {b.caption && <figcaption class="lb-cap">{b.caption}</figcaption>}
+          </figure>
+        )}
+      </section>
+    );
+  }
+  if (block.discriminant === 'stats') {
+    const b = block.value;
+    if (!b.items?.length) return null;
+    return (
+      <section class="lb-stats lb-pad">
+        {b.title && <h2 class="lb-section-h">{b.title}</h2>}
+        <Stats items={b.items} />
       </section>
     );
   }

@@ -1,15 +1,12 @@
 import { collection, config, fields, singleton } from '@keystatic/core';
 import { block } from '@keystatic/core/content-components';
 import { colour } from './src/keystatic/colour';
+import { CATEGORIES } from './src/lib/categories';
 import { CASE_COLOURS, POST_COLOURS } from './src/lib/theme';
 
 const cloudProject = import.meta.env.PUBLIC_KEYSTATIC_CLOUD_PROJECT;
 
-const categories = [
-  { label: 'Branding', value: 'Branding' },
-  { label: 'Print', value: 'Print' },
-  { label: 'Illustration', value: 'Illustration' },
-] as const;
+const categories = CATEGORIES.map((value) => ({ label: value, value }));
 
 const image = (label: string, directory = 'public/images/projects', publicPath = '/images/projects/') =>
   fields.image({ label, directory, publicPath });
@@ -58,6 +55,16 @@ const themeField = ({ kind, custom }: { kind: 'light' | 'dark' | 'custom'; custo
         { label: 'Custom colours' },
       ),
     },
+  );
+
+/* two to five numbers with captions: the same field in an article and in a case page */
+const statsItems = () =>
+  fields.array(
+    fields.object({
+      value: fields.text({ label: 'Number', validation: { isRequired: true } }),
+      label: fields.text({ label: 'Caption', validation: { isRequired: true } }),
+    }),
+    { label: 'Numbers', itemLabel: (props) => `${props.fields.value.value} ${props.fields.label.value}`.trim() || 'Number', validation: { length: { min: 2, max: 5 } } },
   );
 
 const postImages = { directory: 'public/images/posts', publicPath: '/images/posts/' } as const;
@@ -159,9 +166,18 @@ export default config({
       path: 'src/data/projects/*',
       slugField: 'title',
       format: { data: 'json' },
-      columns: ['title', 'category', 'order'],
+      columns: ['title', 'category', 'status', 'order'],
       schema: {
         title: fields.slug({ name: { label: 'Title' } }),
+        status: fields.select({
+          label: 'Status',
+          description: 'Draft: not on the site at all (no card on Works, no page). Ready: published.',
+          defaultValue: 'ready',
+          options: [
+            { label: 'Ready', value: 'ready' },
+            { label: 'Draft', value: 'draft' },
+          ],
+        }),
         category: fields.select({ label: 'Category', defaultValue: 'Branding', options: [...categories] }),
         order: fields.integer({ label: 'Order', defaultValue: 1 }),
         summary: fields.text({ label: 'Short description (cards)', multiline: true }),
@@ -228,6 +244,7 @@ export default config({
                         steps: fields.array(
                           fields.object({
                             image: fields.image({ label: 'Image (shown in a square, any picture)', description: 'Not needed when the block has a reel video.', directory: 'public/images/projects', publicPath: '/images/projects/' }),
+                            alt: fields.text({ label: 'Image alt text', description: 'What the picture shows, for people who cannot see it.' }),
                             heading: fields.text({ label: 'Heading', ...required }),
                             text: fields.text({ label: 'Text', multiline: true }),
                           }),
@@ -240,6 +257,7 @@ export default config({
                       schema: fields.object({
                         title: fields.text({ label: 'Title' }),
                         images: fields.array(image('Image'), { label: 'Images (any format)', itemLabel: () => 'Image', validation: { length: { min: 1 } } }),
+                        alts: fields.text({ label: 'Alt texts', description: 'One line per image, in the same order as the images above. A blank line means "no description".', multiline: true }),
                       }),
                     },
                     wide: {
@@ -255,6 +273,25 @@ export default config({
                       label: 'Text',
                       schema: fields.object({
                         text: fields.text({ label: 'Text', description: 'Same size as the Intro statement, in a wider block. A new line starts a new paragraph.', multiline: true, validation: { isRequired: true } }),
+                      }),
+                    },
+                    section: {
+                      label: 'Story section (subheading + text)',
+                      schema: fields.object({
+                        heading: fields.text({ label: 'Subheading', validation: { isRequired: true } }),
+                        text: fields.text({ label: 'Text', description: 'A new line starts a new paragraph. Same size as an article.', multiline: true, validation: { isRequired: true } }),
+                        image: fields.image({ label: 'Picture (optional)', directory: 'public/images/projects', publicPath: '/images/projects/' }),
+                        alt: fields.text({ label: 'Picture alt text', description: 'Required when there is a picture.' }),
+                        caption: fields.text({ label: 'Picture caption' }),
+                        linkLabel: fields.text({ label: 'Link text (optional)', description: 'For example "Write to me".' }),
+                        linkHref: fields.text({ label: 'Link address', description: 'For example /contacts' }),
+                      }),
+                    },
+                    stats: {
+                      label: 'Stats (numbers)',
+                      schema: fields.object({
+                        title: fields.text({ label: 'Title (optional)' }),
+                        items: statsItems(),
                       }),
                     },
                     reels: {
@@ -378,15 +415,7 @@ export default config({
             stats: block({
               label: 'Stats',
               description: 'Two to five numbers with captions.',
-              schema: {
-                items: fields.array(
-                  fields.object({
-                    value: fields.text({ label: 'Number', validation: { isRequired: true } }),
-                    label: fields.text({ label: 'Caption', validation: { isRequired: true } }),
-                  }),
-                  { label: 'Numbers', itemLabel: (props) => `${props.fields.value.value} ${props.fields.label.value}`.trim() || 'Number', validation: { length: { min: 2, max: 5 } } },
-                ),
-              },
+              schema: { items: statsItems() },
             }),
             callout: block({
               label: 'Callout',
