@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import react from '@astrojs/react';
 import keystatic from '@keystatic/astro';
+import markdoc from '@astrojs/markdoc';
 
 export default defineConfig({
   site: 'https://neymetov.com',
@@ -11,7 +12,7 @@ export default defineConfig({
   build: { format: 'file' },
   trailingSlash: 'never',
   adapter: cloudflare({ imageService: 'compile' }),
-  integrations: [react(), keystatic()],
+  integrations: [react(), keystatic(), markdoc({ syntaxHighlight: false })],
   // The site and Keystatic do not use Astro.session. Without an explicit driver the Cloudflare adapter turns on
   // a KV-backed session store and asks for a "SESSION" KV binding that this project does not have. If sessions
   // are ever needed, replace this with a real KV driver (see the README, "Sessions").

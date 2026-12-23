@@ -1,0 +1,21 @@
+# Everything public is open to search engines and AI search.
+# A bot with its own group follows only that group, so the closed paths are repeated in each.
+
+User-agent: *
+Allow: /
+Disallow: /keystatic
+Disallow: /api/
+
+# ChatGPT search
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /keystatic
+Disallow: /api/
+
+# Model training. Allowed for now: change "Allow: /" to "Disallow: /" to close the site to it.
+User-agent: GPTBot
+Allow: /
+Disallow: /keystatic
+Disallow: /api/
+
+Sitemap: https://neymetov.com/sitemap.xml

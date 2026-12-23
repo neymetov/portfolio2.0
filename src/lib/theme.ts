@@ -20,6 +20,10 @@ const PRESETS = {
   dark: { frame: '#22222e', bg: '#0a0a0f', text: '#f3f3f5', accent: '#ff62ed' },
 };
 
+/** The starting colours the admin offers for the "custom" look of a case page and of an article. */
+export const CASE_COLOURS = { frame: '#20346d', bg: '#0d1733', text: '#f3ede6', accent: '#d1b29f' };
+export const POST_COLOURS = { frame: '#000000', bg: '#f3f3f3', text: '#000000', accent: '#ff0000' };
+
 type Rgb = [number, number, number];
 const rgb = (hex: string): Rgb => {
   const h = hex.replace('#', '');
@@ -27,7 +31,7 @@ const rgb = (hex: string): Rgb => {
   return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as Rgb;
 };
 const hex = ([r, g, b]: Rgb) => `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
-const mix = (a: string, b: string, t: number) => {
+export const mix = (a: string, b: string, t: number) => {
   const [x, y] = [rgb(a), rgb(b)];
   return hex(x.map((v, i) => v + (y[i] - v) * t) as Rgb);
 };
@@ -38,7 +42,7 @@ const luminance = (color: string) => {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
-const contrast = (a: string, b: string) => {
+export const contrast = (a: string, b: string) => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 };

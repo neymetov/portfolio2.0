@@ -2,16 +2,22 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Services from '../components/Services.astro';
 import Competencies from '../components/Competencies.astro';
+import BlogBlock from '../components/blog/BlogBlock.astro';
+import { getSitePosts } from '../lib/posts';
+import { personJsonLd } from '../lib/seo';
 import site from '../lib/site';
 import { previewImages, projects } from '../lib/projects';
 import { yearsSince } from '../lib/years';
 
 export const prerender = true;
 
+const posts = await getSitePosts();
+const origin = (Astro.site ?? Astro.url).toString();
 /* picked in the admin (up to 3), shown in that order */
 const featuredProjects = (site.featuredProjects ?? []).flatMap((slug) => projects.find((project) => project.slug === slug) ?? []).slice(0, 3);
 
 const art = '/images/site';
+const person = personJsonLd(origin, { name: site.name, image: `${art}/avatar.webp`, links: site.socials.map((social) => social.url) });
 const careerStart = site.careerStart || '2013-09-01';
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const tiltOf = [0, 0, 10, 0, -10];
@@ -23,7 +29,7 @@ const fan = [
   { ft: 24, fx: 190, fy: -40 },
 ];
 ---
-<BaseLayout title={`${site.name} — brand designer and Chapter Lead`} heading={site.name} page="about" description={`${site.heroLead} ${site.heroAccent}`}>
+<BaseLayout title={`${site.name} — brand designer and Chapter Lead`} heading={site.name} page="about" description={`${site.heroLead} ${site.heroAccent}`} jsonLd={[person]}>
   <main id="view-about" class="view">
     <section class="hero" id="about">
       <div class="hero-text">
@@ -73,7 +79,7 @@ const fan = [
         <h2 class="display split"><span class="nowrap">meetups <em>&amp;</em></span><br /> workshops</h2>
         <p>{site.meetupText}</p>
       </div>
-      <div class="collage" aria-label="Meetups and workshops photos">
+      <div class="collage" role="group" aria-label="Meetups and workshops photos">
         {site.meetupPhotos.slice(0, 5).map((photo, index) => (
           <img src={photo} alt="" width="280" height="280" loading="lazy" style={`--tilt:${tiltOf[index]}deg;--ft:${fan[index].ft}deg;--fx:${fan[index].fx}px;--fy:${fan[index].fy}px`} />
         ))}
@@ -103,6 +109,8 @@ const fan = [
       </div>
       <a class="pill-btn" href="/works">see all projects</a>
     </section>
+
+    <BlogBlock posts={posts} />
 
     <Services />
 

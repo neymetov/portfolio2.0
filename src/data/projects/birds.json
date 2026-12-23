@@ -1,0 +1,142 @@
+{
+  "title": "BirDS",
+  "status": "draft",
+  "category": "Design systems",
+  "order": 9,
+  "summary": "[PLACEHOLDER: one line for the card on Works]",
+  "description": "[PLACEHOLDER: two lines about the case]",
+  "cover": "",
+  "coverVideo": "",
+  "gallery": [],
+  "landing": {
+    "discriminant": true,
+    "value": {
+      "theme": {
+        "discriminant": "dark"
+      },
+      "blocks": [
+        {
+          "discriminant": "hero",
+          "value": {
+            "title": "BirDS",
+            "showSub": true,
+            "sub": "[PLACEHOLDER: one sentence with the result: what one design system gave eight brands]"
+          }
+        },
+        {
+          "discriminant": "intro",
+          "value": {
+            "text": "[PLACEHOLDER: one sentence: what BirDS is and who it is for]",
+            "meta": [
+              {
+                "label": "Role",
+                "value": "[PLACEHOLDER: your role]"
+              },
+              {
+                "label": "Team",
+                "value": "3 designers"
+              },
+              {
+                "label": "Year",
+                "value": "[PLACEHOLDER: year]"
+              },
+              {
+                "label": "Scale",
+                "value": "8 brands, 1 system"
+              }
+            ]
+          }
+        },
+        {
+          "discriminant": "section",
+          "value": {
+            "heading": "The problem",
+            "text": "[PLACEHOLDER: what the products looked like before the system: how the brands were built, what repeated, what broke]"
+          }
+        },
+        {
+          "discriminant": "section",
+          "value": {
+            "heading": "The constraints",
+            "text": "A small team: 3 designers.\nMany brands: 8 brands on one system.\n[PLACEHOLDER: anything else that limited the choices]"
+          }
+        },
+        {
+          "discriminant": "section",
+          "value": {
+            "heading": "Decision 1: [PLACEHOLDER: the first choice]",
+            "text": "Choice: [PLACEHOLDER: what we chose]\nWhy: [PLACEHOLDER: the reason]\nWhat we gave up: [PLACEHOLDER: the price we paid]"
+          }
+        },
+        {
+          "discriminant": "section",
+          "value": {
+            "heading": "Decision 2: [PLACEHOLDER: the second choice]",
+            "text": "Choice: [PLACEHOLDER: what we chose]\nWhy: [PLACEHOLDER: the reason]\nWhat we gave up: [PLACEHOLDER: the price we paid]"
+          }
+        },
+        {
+          "discriminant": "section",
+          "value": {
+            "heading": "Decision 3: [PLACEHOLDER: the third choice]",
+            "text": "Choice: [PLACEHOLDER: what we chose]\nWhy: [PLACEHOLDER: the reason]\nWhat we gave up: [PLACEHOLDER: the price we paid]"
+          }
+        },
+        {
+          "discriminant": "section",
+          "value": {
+            "heading": "How it works",
+            "text": "Typeface, spacing and corner radii are shared by every brand. What changes from one brand to another is mostly colour.\n[PLACEHOLDER: one diagram: shared foundations on one side, the colour of each brand on the other]"
+          }
+        },
+        {
+          "discriminant": "section",
+          "value": {
+            "heading": "What did not work",
+            "text": "The system was made for websites. It did not fit social media.\n[PLACEHOLDER: what exactly failed and what you changed]"
+          }
+        },
+        {
+          "discriminant": "stats",
+          "value": {
+            "title": "The result",
+            "items": [
+              {
+                "value": "8",
+                "label": "brands on one system"
+              },
+              {
+                "value": "500+",
+                "label": "design tokens"
+              },
+              {
+                "value": "70+",
+                "label": "components"
+              },
+              {
+                "value": "2",
+                "label": "finished projects"
+              }
+            ]
+          }
+        },
+        {
+          "discriminant": "section",
+          "value": {
+            "heading": "The result in practice",
+            "text": "[PLACEHOLDER: which two projects are finished, what they show, one sentence each (no internal bank metrics, no unreleased screens)]"
+          }
+        },
+        {
+          "discriminant": "section",
+          "value": {
+            "heading": "What is next",
+            "text": "[PLACEHOLDER: what comes next for BirDS]",
+            "linkLabel": "Write to me",
+            "linkHref": "/contacts"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,12 +1,12 @@
 ---
-import { categories, projects } from '../lib/projects';
+import { projects, usedCategories } from '../lib/projects';
 
 interface Props { class?: string }
 const { class: className } = Astro.props;
 
 /* The rows are the works categories themselves, so they always match the filter on /works.
    The hover picture is the cover of the first project in that category. */
-const rows = categories.map((category) => ({
+const rows = usedCategories(projects).map((category) => ({
   title: category,
   category,
   image: projects.find((project) => project.category === category && project.cover)?.cover,

@@ -1,13 +1,12 @@
 import { collection, config, fields, singleton } from '@keystatic/core';
+import { block } from '@keystatic/core/content-components';
 import { colour } from './src/keystatic/colour';
+import { CATEGORIES } from './src/lib/categories';
+import { CASE_COLOURS, POST_COLOURS } from './src/lib/theme';
 
 const cloudProject = import.meta.env.PUBLIC_KEYSTATIC_CLOUD_PROJECT;
 
-const categories = [
-  { label: 'Branding', value: 'Branding' },
-  { label: 'Print', value: 'Print' },
-  { label: 'Illustration', value: 'Illustration' },
-] as const;
+const categories = CATEGORIES.map((value) => ({ label: value, value }));
 
 const image = (label: string, directory = 'public/images/projects', publicPath = '/images/projects/') =>
   fields.image({ label, directory, publicPath });
@@ -29,13 +28,54 @@ const chat = (label: string) =>
 
 const required = { validation: { isRequired: true } } as const;
 
+/* The page colours of a case or an article: a ready-made look, or four colours picked by hand. */
+type Colours = typeof CASE_COLOURS;
+const themeField = ({ kind, custom }: { kind: 'light' | 'dark' | 'custom'; custom: Colours }) =>
+  fields.conditional(
+    fields.select({
+      label: 'Page colours',
+      description: 'Pick a ready-made look or choose four colours by hand. Everything else is derived from them.',
+      defaultValue: kind,
+      options: [
+        { label: 'Light', value: 'light' },
+        { label: 'Dark', value: 'dark' },
+        { label: 'Custom colours', value: 'custom' },
+      ],
+    }),
+    {
+      light: fields.empty(),
+      dark: fields.empty(),
+      custom: fields.object(
+        {
+          frame: colour({ label: 'Frame and top bar', defaultValue: custom.frame, description: 'The border around the page and the title bar.' }),
+          bg: colour({ label: 'Page background', defaultValue: custom.bg }),
+          text: colour({ label: 'Text', defaultValue: custom.text }),
+          accent: colour({ label: 'Accent', defaultValue: custom.accent, description: 'Links, numbers and the next-project arrow.' }),
+        },
+        { label: 'Custom colours' },
+      ),
+    },
+  );
+
+/* two to five numbers with captions: the same field in an article and in a case page */
+const statsItems = () =>
+  fields.array(
+    fields.object({
+      value: fields.text({ label: 'Number', validation: { isRequired: true } }),
+      label: fields.text({ label: 'Caption', validation: { isRequired: true } }),
+    }),
+    { label: 'Numbers', itemLabel: (props) => `${props.fields.value.value} ${props.fields.label.value}`.trim() || 'Number', validation: { length: { min: 2, max: 5 } } },
+  );
+
+const postImages = { directory: 'public/images/posts', publicPath: '/images/posts/' } as const;
+
 export default config({
   storage: cloudProject ? { kind: 'cloud' } : { kind: 'local' },
   ...(cloudProject ? { cloud: { project: cloudProject } } : {}),
   ui: {
     brand: { name: 'Elshan Neymatov' },
     navigation: {
-      Content: ['site', 'projects'],
+      Content: ['site', 'projects', 'posts'],
     },
   },
   singletons: {
@@ -126,9 +166,18 @@ export default config({
       path: 'src/data/projects/*',
       slugField: 'title',
       format: { data: 'json' },
-      columns: ['title', 'category', 'order'],
+      columns: ['title', 'category', 'status', 'order'],
       schema: {
         title: fields.slug({ name: { label: 'Title' } }),
+        status: fields.select({
+          label: 'Status',
+          description: 'Draft: not on the site at all (no card on Works, no page). Ready: published.',
+          defaultValue: 'ready',
+          options: [
+            { label: 'Ready', value: 'ready' },
+            { label: 'Draft', value: 'draft' },
+          ],
+        }),
         category: fields.select({ label: 'Category', defaultValue: 'Branding', options: [...categories] }),
         order: fields.integer({ label: 'Order', defaultValue: 1 }),
         summary: fields.text({ label: 'Short description (cards)', multiline: true }),
@@ -156,31 +205,7 @@ export default config({
             false: fields.empty(),
             true: fields.object(
               {
-                theme: fields.conditional(
-                  fields.select({
-                    label: 'Page colours',
-                    description: 'Pick a ready-made look or choose four colours by hand. Everything else is derived from them.',
-                    defaultValue: 'dark',
-                    options: [
-                      { label: 'Light', value: 'light' },
-                      { label: 'Dark', value: 'dark' },
-                      { label: 'Custom colours', value: 'custom' },
-                    ],
-                  }),
-                  {
-                    light: fields.empty(),
-                    dark: fields.empty(),
-                    custom: fields.object(
-                      {
-                        frame: colour({ label: 'Frame and top bar', defaultValue: '#20346d', description: 'The border around the page and the title bar.' }),
-                        bg: colour({ label: 'Page background', defaultValue: '#0d1733' }),
-                        text: colour({ label: 'Text', defaultValue: '#f3ede6' }),
-                        accent: colour({ label: 'Accent', defaultValue: '#d1b29f', description: 'Links, numbers and the next-project arrow.' }),
-                      },
-                      { label: 'Custom colours' },
-                    ),
-                  },
-                ),
+                theme: themeField({ kind: 'dark', custom: CASE_COLOURS }),
                 blocks: fields.blocks(
                   {
                     hero: {
@@ -219,6 +244,7 @@ export default config({
                         steps: fields.array(
                           fields.object({
                             image: fields.image({ label: 'Image (shown in a square, any picture)', description: 'Not needed when the block has a reel video.', directory: 'public/images/projects', publicPath: '/images/projects/' }),
+                            alt: fields.text({ label: 'Image alt text', description: 'What the picture shows, for people who cannot see it.' }),
                             heading: fields.text({ label: 'Heading', ...required }),
                             text: fields.text({ label: 'Text', multiline: true }),
                           }),
@@ -231,6 +257,7 @@ export default config({
                       schema: fields.object({
                         title: fields.text({ label: 'Title' }),
                         images: fields.array(image('Image'), { label: 'Images (any format)', itemLabel: () => 'Image', validation: { length: { min: 1 } } }),
+                        alts: fields.text({ label: 'Alt texts', description: 'One line per image, in the same order as the images above. A blank line means "no description".', multiline: true }),
                       }),
                     },
                     wide: {
@@ -246,6 +273,25 @@ export default config({
                       label: 'Text',
                       schema: fields.object({
                         text: fields.text({ label: 'Text', description: 'Same size as the Intro statement, in a wider block. A new line starts a new paragraph.', multiline: true, validation: { isRequired: true } }),
+                      }),
+                    },
+                    section: {
+                      label: 'Story section (subheading + text)',
+                      schema: fields.object({
+                        heading: fields.text({ label: 'Subheading', validation: { isRequired: true } }),
+                        text: fields.text({ label: 'Text', description: 'A new line starts a new paragraph. Same size as an article.', multiline: true, validation: { isRequired: true } }),
+                        image: fields.image({ label: 'Picture (optional)', directory: 'public/images/projects', publicPath: '/images/projects/' }),
+                        alt: fields.text({ label: 'Picture alt text', description: 'Required when there is a picture.' }),
+                        caption: fields.text({ label: 'Picture caption' }),
+                        linkLabel: fields.text({ label: 'Link text (optional)', description: 'For example "Write to me".' }),
+                        linkHref: fields.text({ label: 'Link address', description: 'For example /contacts' }),
+                      }),
+                    },
+                    stats: {
+                      label: 'Stats (numbers)',
+                      schema: fields.object({
+                        title: fields.text({ label: 'Title (optional)' }),
+                        items: statsItems(),
                       }),
                     },
                     reels: {
@@ -286,6 +332,107 @@ export default config({
             ),
           },
         ),
+      },
+    }),
+    posts: collection({
+      label: 'Blog posts',
+      path: 'src/data/posts/*',
+      slugField: 'title',
+      format: { contentField: 'content' },
+      entryLayout: 'content',
+      columns: ['title', 'status', 'publishedAt'],
+      schema: {
+        title: fields.slug({
+          name: { label: 'Title', validation: { isRequired: true } },
+          slug: {
+            label: 'URL address',
+            description: 'Short, in Latin letters. Do not change it after the article is published: the link would break.',
+            validation: { pattern: { regex: /^[a-z0-9]+(-[a-z0-9]+)*$/, message: 'Lowercase Latin letters, digits and single hyphens only' } },
+          },
+        }),
+        status: fields.select({
+          label: 'Status',
+          description: 'Draft: not on the site at all. Ready: published, with its cover, alt text and description filled in.',
+          defaultValue: 'draft',
+          options: [
+            { label: 'Draft', value: 'draft' },
+            { label: 'Ready', value: 'ready' },
+          ],
+        }),
+        description: fields.text({
+          label: 'Description',
+          description: 'One or two sentences for the list, search results and link previews. Up to 160 characters.',
+          multiline: true,
+          validation: { isRequired: true, length: { max: 160 } },
+        }),
+        publishedAt: fields.date({ label: 'Published', defaultValue: { kind: 'today' }, validation: { isRequired: true } }),
+        updatedAt: fields.date({ label: 'Updated', description: 'Only when the text changed in a meaningful way.' }),
+        topic: fields.select({
+          label: 'Topic',
+          defaultValue: 'Design systems',
+          options: ['Design systems', 'Teams', 'Process', 'Craft'].map((value) => ({ label: value, value })),
+        }),
+        cover: fields.image({ label: 'Cover', description: '1600 × 900, WebP or AVIF, under 300 KB. Required for Ready.', ...postImages }),
+        coverAlt: fields.text({ label: 'Cover alt text', description: 'What the cover shows. Required for Ready.' }),
+        shareImage: fields.image({ label: 'Share image (link preview)', description: '1200 × 630. If empty, the cover is used.', ...postImages }),
+        theme: themeField({ kind: 'custom', custom: POST_COLOURS }),
+        relatedProject: fields.relationship({ label: 'Related project', description: 'Shown under the article as "The case behind this".', collection: 'projects' }),
+        content: fields.markdoc({
+          label: 'Article',
+          extension: 'mdoc',
+          options: {
+            heading: [2, 3],
+            bold: true,
+            italic: true,
+            code: true,
+            blockquote: true,
+            orderedList: true,
+            unorderedList: true,
+            table: true,
+            link: true,
+            divider: true,
+            codeBlock: true,
+            image: { ...postImages },
+          },
+          components: {
+            figure: block({
+              label: 'Figure',
+              description: 'A picture with a caption; wide ones step out of the text column.',
+              schema: {
+                src: fields.image({ label: 'Image', ...postImages, validation: { isRequired: true } }),
+                alt: fields.text({ label: 'Alt text', description: 'Describe what the picture shows.', validation: { isRequired: true } }),
+                caption: fields.text({ label: 'Caption' }),
+                width: fields.select({
+                  label: 'Width',
+                  defaultValue: 'text',
+                  options: [
+                    { label: 'Text column', value: 'text' },
+                    { label: 'Wide', value: 'wide' },
+                  ],
+                }),
+              },
+            }),
+            stats: block({
+              label: 'Stats',
+              description: 'Two to five numbers with captions.',
+              schema: { items: statsItems() },
+            }),
+            callout: block({
+              label: 'Callout',
+              description: 'One important thought.',
+              schema: { text: fields.text({ label: 'Text', multiline: true, validation: { isRequired: true } }) },
+            }),
+            video: block({
+              label: 'Video',
+              description: 'Plays silently on a loop, loaded when it comes into view.',
+              schema: {
+                src: fields.file({ label: 'Video (mp4)', ...postImages, validation: { isRequired: true } }),
+                poster: fields.image({ label: 'Poster (optional)', ...postImages }),
+                description: fields.text({ label: 'Description', description: 'What the video shows, for people who cannot see it.', validation: { isRequired: true } }),
+              },
+            }),
+          },
+        }),
       },
     }),
   },

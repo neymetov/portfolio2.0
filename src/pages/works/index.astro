@@ -1,11 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Services from '../../components/Services.astro';
-import { categories, projects } from '../../lib/projects';
+import { projects, usedCategories } from '../../lib/projects';
 
 export const prerender = true;
 
-const tabs = ['All', ...categories];
+const tabs = ['All', ...usedCategories(projects)];
 ---
 <BaseLayout title="Works — Elshan Neymatov" heading="Works" page="works" description="Selected branding, print and illustration projects by Elshan Neymatov.">
   <main id="view-works" class="view works-view">
@@ -29,7 +29,7 @@ const tabs = ['All', ...categories];
             ) : null}
             <div class="glare"></div>
           </div>
-          <div class="w-body"><h2>{project.title}</h2><p>{project.summary}</p></div>
+          <div class="w-body"><h2>{project.title}{project.status === 'draft' && <span class="draft-badge">Draft</span>}</h2><p>{project.summary}</p></div>
         </a>
       ))}
       <p class="w-empty" hidden>Nothing here yet</p>

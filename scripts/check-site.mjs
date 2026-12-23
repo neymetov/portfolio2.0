@@ -29,6 +29,19 @@ if (mode === 'assets') {
     };
     visit(JSON.parse(readFileSync(file, 'utf8')));
   }
+  // articles: every picture and video they name, and the weight of the covers of published ones
+  const postDir = join(root, 'src/data/posts');
+  if (existsSync(postDir)) {
+    for (const file of walk(postDir).filter((f) => f.endsWith('.mdoc'))) {
+      const text = readFileSync(file, 'utf8');
+      for (const match of text.matchAll(/\/(?:images|fonts|cv)\/[^\s"')\]}]+\.[a-z0-9]+/gi)) check(file, match[0]);
+      const status = /^status:\s*(\w+)/m.exec(text)?.[1];
+      const cover = /^cover:\s*(\S+)/m.exec(text)?.[1];
+      if (status === 'ready' && cover && existsSync(join(root, 'public', cover)) && statSync(join(root, 'public', cover)).size > 300 * 1024) {
+        note(file, `${cover} is over 300 KB (covers of published articles must be 300 KB or less)`);
+      }
+    }
+  }
   for (const file of walk(join(root, 'src')).filter((f) => /\.(astro|ts|tsx|css)$/.test(f))) {
     const text = readFileSync(file, 'utf8');
     for (const match of text.matchAll(/['"(](\/(?:images|fonts|cv)\/[^'")\s${]+\.[a-z0-9]+|\/og-default\.jpg|\/favicon\.svg)['")]/gi)) check(file, match[1]);
@@ -52,8 +65,48 @@ if (mode === 'assets') {
     if (extname(clean)) return existsSync(join(dist, clean));
     return existsSync(join(dist, clean, 'index.html')) || existsSync(join(dist, clean + '.html'));
   };
+  // a draft article must leave no trace in what visitors can get: no page, no title, no address in any public file
+  const postDir = join(root, 'src/data/posts');
+  if (existsSync(postDir)) {
+    const publicFiles = walk(dist).filter((f) => !f.includes('/_worker.js/') && /\.(html|xml|txt|json|js|css)$/.test(f));
+    for (const file of walk(postDir).filter((f) => f.endsWith('.mdoc'))) {
+      const text = readFileSync(file, 'utf8');
+      if (/^status:\s*ready\s*$/m.test(text)) continue;
+      const slug = file.split('/').pop().replace(/\.mdoc$/, '');
+      const title = /^title:\s*(.+)$/m.exec(text)?.[1]?.trim().replace(/^["']|["']$/g, '');
+      if (existsSync(join(dist, 'blog', slug + '.html'))) note(file, `draft has a page: dist/blog/${slug}.html`);
+      for (const out of publicFiles) {
+        const body = readFileSync(out, 'utf8');
+        if (body.includes(`/blog/${slug}`) || (title && body.includes(title))) note(out, `mentions the draft "${slug}"`);
+      }
+    }
+  }
+  // search: every public page is in the sitemap and only those; robots.txt points to it and keeps the admin closed
+  const pages = walk(dist).filter((f) => f.endsWith('.html') && !f.endsWith('/404.html')).map((f) => '/' + f.slice(dist.length + 1).replace(/\.html$/, '').replace(/^index$/, ''));
+  const sitemapFile = join(dist, 'sitemap.xml');
+  if (!existsSync(sitemapFile)) note(dist, 'sitemap.xml is missing');
+  else {
+    const locs = [...readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+    for (const page of pages) if (!locs.includes(page)) note(sitemapFile, `does not list ${page}`);
+    for (const loc of locs) if (!pages.includes(loc)) note(sitemapFile, `lists ${loc}, which is not a built page`);
+    for (const loc of locs) if (/keystatic|^\/api/.test(loc)) note(sitemapFile, `lists ${loc}`);
+  }
+  if (!existsSync(join(dist, 'rss.xml'))) note(dist, 'rss.xml is missing');
+  const robots = existsSync(join(dist, 'robots.txt')) ? readFileSync(join(dist, 'robots.txt'), 'utf8') : '';
+  if (!/^Sitemap:\s*https:\/\/\S+\/sitemap\.xml/m.test(robots)) note(dist, 'robots.txt has no Sitemap line');
+  if (!/OAI-SearchBot/.test(robots)) note(dist, 'robots.txt does not name OAI-SearchBot');
+  if (!/Disallow:\s*\/keystatic/.test(robots)) note(dist, 'robots.txt does not close /keystatic');
+
   for (const file of walk(dist).filter((f) => f.endsWith('.html'))) {
     const html = readFileSync(file, 'utf8');
+    // one H1 per page
+    const h1 = (html.match(/<h1[\s>]/g) ?? []).length;
+    if (h1 !== 1) note(file, `has ${h1} <h1> elements, it must have exactly one`);
+    // the canonical address and og:url are what search engines and messengers keep: never a file name
+    for (const match of html.matchAll(/<link rel="canonical" href="([^"]+)"|<meta property="og:url" content="([^"]+)"/g)) {
+      const url = match[1] ?? match[2];
+      if (/\.html($|\?)/.test(url) || (new URL(url).pathname !== '/' && url.endsWith('/'))) note(file, `canonical/og:url should be a clean address: ${url}`);
+    }
     for (const match of html.matchAll(/\s(?:href|src|data-src|poster)="([^"]+)"/g)) {
       const value = match[1];
       if (!value.startsWith('/') || value.startsWith('//')) continue;
