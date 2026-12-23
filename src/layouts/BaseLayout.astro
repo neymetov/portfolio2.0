@@ -29,7 +29,8 @@ const themeStyle = theme
 
 // Link previews need absolute addresses.
 const origin = Astro.site ?? Astro.url;
-const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), origin).toString();
+// built pages are files (works.html), but their address has no ".html" and no trailing slash
+const canonical = new URL(Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '').replace(/(.)\/$/, '$1'), origin).toString();
 const imageUrl = new URL(image, origin).toString();
 
 const tabs = [
