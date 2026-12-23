@@ -8,7 +8,7 @@ const { posts } = Astro.props;
 ---
 <BaseLayout title="Blog — Elshan Neymatov" heading="Blog" page="blog" description="Notes on design systems, design teams and the craft of brand design, by Elshan Neymatov.">
   <main id="view-blog" class="view blog-view">
-    <h1 class="display">Blog</h1>
+    <h1 class="sr-only">Blog</h1>
     <div class="blog-list">
       {posts.map((post, index) => <PostCard post={post} eager={index === 0} />)}
     </div>
