@@ -13,3 +13,33 @@ coverAlt: >-
 theme:
   discriminant: light
 ---
+That’s how long it took Faig Aliyev, Huseyn Aliyev and me to build one design system for the whole bir ecosystem and get it into real work. Version 1.0 is done, and the first projects on it are ready.
+
+Let me show you what’s inside, including the part that didn’t work.
+
+## Why one system
+
+Do the maths. Give every brand its own system, and each of us is looking after almost three. Nobody wants that job. So we went the other way: share everything we can, and change only what makes a brand look like itself.
+
+## 526 variables, and only four change the brand
+
+Open our Figma file and you’ll find 526 variables. Sounds scary. It’s fine, because they sit in groups, and you only need a few at a time.
+
+![](/images/posts/one-design-system-for-eight-brands/image.png)
+
+- **Raw colours, 374.** Every shade we have, from `birbank/50` to `birbank/950` and so on for each brand. Think of it as the paint store. You don’t design straight from here.
+- **UI colours, 70.** The same paint, but with a job. `Background/neutral/primary` or `Text_and_Icon/states/success`: the name tells you where it goes.
+- **Typography, 43. Spacing, 11. Radius, 8.** One typeface and one rhythm for everybody.
+- **Bento, 16.** Sizes for the tiles we build pages from.
+- **Brand, 4.** The smallest group, and my favourite.
+
+## One button, eight brands
+
+Those four are `brand_default`, `brand_hover`, `brand_pressed` and `brand_disabled`. That’s the whole brand layer.
+
+Our main button is filled with `brand_default`. It has no idea which brand it belongs to. Switch the file from Birbank to Birmarket, and this happens:
+
+- Birbank: `brand_default` → `birbank/500` → `#ff0039`
+- Birmarket: `brand_default` → `birmarket/600` → `#ea207e`
+
+The button goes from red to pink. The padding stays, the 12 px corners stay, and nobody has to redraw anything.
