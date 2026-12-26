@@ -1,22 +1,14 @@
 ---
-import BlogList from '../../components/blog/BlogList.astro';
-import PostPage from '../../components/blog/PostPage.astro';
-import { getSitePosts } from '../../lib/posts';
+import BlogRoute from '../../components/blog/BlogRoute.astro';
+import { blogStaticPaths } from '../../lib/posts';
 
 export const prerender = true;
 
-/* /blog and every article. With no published article there is nothing to build: no page, no feed. */
+/* The blog list and every article of this language. With no published article there is nothing to build: no page, no feed. */
 export async function getStaticPaths() {
-  const posts = await getSitePosts();
-  if (!posts.length) return [];
-  return [
-    { params: { slug: undefined }, props: { slug: undefined as string | undefined } },
-    ...posts.map((post) => ({ params: { slug: post.slug }, props: { slug: post.slug as string | undefined } })),
-  ];
+  return blogStaticPaths('en');
 }
 
 const { slug } = Astro.props;
-const posts = await getSitePosts();
-const post = slug ? posts.find((item) => item.slug === slug) : undefined;
 ---
-{post ? <PostPage post={post} posts={posts} /> : <BlogList posts={posts} />}
+<BlogRoute lang="en" slug={slug} />

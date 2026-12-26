@@ -1,6 +1,9 @@
 @font-face{font-family:Satoshi;src:url(/fonts/satoshi-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Satoshi;src:url(/fonts/satoshi-500.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Satoshi;src:url(/fonts/satoshi-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Satoshi;src:url(/fonts/schwa-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+018F,U+0259}
+@font-face{font-family:Satoshi;src:url(/fonts/schwa-500.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+018F,U+0259}
+@font-face{font-family:Satoshi;src:url(/fonts/schwa-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+018F,U+0259}
 :root{--card-r:0px;--pink:#ff62ed;--bg:#f9fafb;--ink:#000;--muted:#6b6b72;--line:rgba(0,0,0,.1);--frame:12px;--r:28px;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
@@ -678,3 +681,8 @@ body[data-page="post"] .cursor{display:none!important}
 .tg-float:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .blog-view>.tg-float{margin:0 0 28px}
 @media (min-width:1024px){.tg-float,.blog-view>.tg-float{position:fixed;right:calc(var(--frame) + 22px);bottom:calc(var(--frame) + 22px);margin:0;z-index:54}}
+.lang-switch{display:flex;gap:6px;margin:0 0 22px}
+.lang-switch a{display:inline-flex;align-items:center;height:32px;padding:0 12px;border:1px solid var(--rule,color-mix(in srgb,currentColor 22%,transparent));border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.04em;line-height:1;color:var(--t-text,var(--ink));transition:background .25s,color .25s,border-color .25s}
+.lang-switch a.on{background:var(--t-text,var(--ink));color:var(--t-bg,var(--bg));border-color:var(--t-text,var(--ink))}
+.lang-switch a:not(.on):hover{border-color:var(--t-text,var(--ink))}
+.lang-switch a:focus-visible{outline:2px solid currentColor;outline-offset:3px}

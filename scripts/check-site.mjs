@@ -74,10 +74,10 @@ if (mode === 'assets') {
       if (/^status:\s*ready\s*$/m.test(text)) continue;
       const slug = file.split('/').pop().replace(/\.mdoc$/, '');
       const title = /^title:\s*(.+)$/m.exec(text)?.[1]?.trim().replace(/^["']|["']$/g, '');
-      if (existsSync(join(dist, 'blog', slug + '.html'))) note(file, `draft has a page: dist/blog/${slug}.html`);
+      for (const dir of ['blog', 'az/blog']) if (existsSync(join(dist, dir, slug + '.html'))) note(file, `draft has a page: dist/${dir}/${slug}.html`);
       for (const out of publicFiles) {
         const body = readFileSync(out, 'utf8');
-        if (body.includes(`/blog/${slug}`) || (title && body.includes(title))) note(out, `mentions the draft "${slug}"`);
+        if (new RegExp(`/blog/${slug}(?![a-z0-9-])`).test(body) || (title && body.includes(title))) note(out, `mentions the draft "${slug}"`);
       }
     }
   }
@@ -97,8 +97,26 @@ if (mode === 'assets') {
   if (!/OAI-SearchBot/.test(robots)) note(dist, 'robots.txt does not name OAI-SearchBot');
   if (!/Disallow:\s*\/keystatic/.test(robots)) note(dist, 'robots.txt does not close /keystatic');
 
+  // languages: the blog has English (/blog) and Azerbaijani (/az/blog); a page says which one it is, and language pairs point at each other
+  const pagePath = (file) => '/' + file.slice(dist.length + 1).replace(/\.html$/, '').replace(/^index$/, '');
+  const htmlOf = new Map(walk(dist).filter((f) => f.endsWith('.html')).map((f) => [pagePath(f), readFileSync(f, 'utf8')]));
+  const alternatesOf = (html) => [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1], new URL(m[2]).pathname]);
   for (const file of walk(dist).filter((f) => f.endsWith('.html'))) {
     const html = readFileSync(file, 'utf8');
+    const here = pagePath(file);
+    const lang = /<html lang="([^"]+)"/.exec(html)?.[1];
+    const expected = here === '/az' || here.startsWith('/az/') ? 'az' : 'en';
+    if (lang !== expected) note(file, `<html lang="${lang}"> but the page is in "${expected}"`);
+    const alternates = alternatesOf(html);
+    if (alternates.length) {
+      if (!alternates.some(([code, path]) => code === expected && path === here)) note(file, 'hreflang does not list the page itself');
+      if (!alternates.some(([code]) => code === 'x-default')) note(file, 'hreflang has no x-default');
+      for (const [code, path] of alternates) {
+        const other = htmlOf.get(path);
+        if (!other) note(file, `hreflang ${code} points at ${path}, which is not a built page`);
+        else if (code !== 'x-default' && !alternatesOf(other).some(([, back]) => back === here)) note(file, `hreflang ${code} -> ${path}, but that page does not link back`);
+      }
+    }
     // one H1 per page
     const h1 = (html.match(/<h1[\s>]/g) ?? []).length;
     if (h1 !== 1) note(file, `has ${h1} <h1> elements, it must have exactly one`);

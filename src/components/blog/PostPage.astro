@@ -2,20 +2,25 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { imageSizeOf } from '../../lib/image-size';
-import { formatDate, isoDate, otherPosts, tocItems } from '../../lib/post-rules';
+import { formatDate, isoDate, langOf, otherPosts, tocItems } from '../../lib/post-rules';
+import { blogText, postPath, topicLabel, type Lang } from '../../lib/i18n';
+import LangSwitch from './LangSwitch.astro';
 import PostCard from './PostCard.astro';
 import ShareBar from './ShareBar.astro';
 import TelegramChannel from './TelegramChannel.astro';
 import { projects } from '../../lib/projects';
 import { POST_COLOURS, resolveTheme } from '../../lib/theme';
 import { shortText } from '../../lib/share';
-import { blogPostingJsonLd } from '../../lib/seo';
+import { blogPostingJsonLd, hreflangFor } from '../../lib/seo';
 import site from '../../lib/site';
 import type { Post } from '../../lib/posts';
 
-interface Props { post: Post; posts: Post[] }
-const { post, posts } = Astro.props;
+interface Props { post: Post; posts: Post[]; versions: Partial<Record<Lang, string>> }
+const { post, posts, versions } = Astro.props;
 const { data } = post;
+const lang = langOf(post);
+const text = blogText(lang);
+const topic = topicLabel(lang, data.topic);
 
 const origin = (Astro.site ?? Astro.url).toString();
 const { Content, headings } = await render(post.entry);
@@ -24,7 +29,7 @@ const theme = resolveTheme(data.theme ?? { discriminant: 'custom', value: POST_C
 const style = `--t-bg:${theme.bg};--t-surface:${theme.surface};--t-text:${theme.text};--t-muted:${theme.muted};--t-accent:${theme.accent}`;
 const cover = await imageSizeOf(data.cover);
 const more = otherPosts(posts, post.slug);
-const address = new URL(`/blog/${post.slug}`, origin).toString();
+const address = new URL(postPath(lang, post.slug), origin).toString();
 const related = data.relatedProject ? projects.find((project) => project.slug === data.relatedProject) : undefined;
 const description = shortText(data.description);
 const jsonLd = blogPostingJsonLd(origin, post, { name: site.name });
@@ -32,27 +37,30 @@ const modified = data.updatedAt && isoDate(data.updatedAt) !== isoDate(data.publ
 ---
 <BaseLayout
   title={`${data.title} — ${site.name}`}
-  heading="Blog"
+  heading={text.blog}
   page="post"
+  lang={lang}
+  alternates={hreflangFor(versions)}
   theme={theme}
   description={description}
   image={data.shareImage || data.cover || undefined}
   ogType="article"
   jsonLd={[jsonLd]}
-  article={{ published: isoDate(data.publishedAt), modified, author: site.name, section: data.topic }}
+  article={{ published: isoDate(data.publishedAt), modified, author: site.name, section: topic }}
 >
   <main id="view-post" class="view post-view" style={style} data-slug={post.slug}>
     <article>
       <header class="post-head">
-        <p class="post-topic">{data.topic}{post.draft && <span class="draft-badge">Draft</span>}</p>
+        <LangSwitch lang={lang} versions={versions} />
+        <p class="post-topic">{topic}{post.draft && <span class="draft-badge">{text.draft}</span>}</p>
         <h1>{data.title}</h1>
         <p class="post-desc">{data.description}</p>
         <p class="post-meta">
-          <time datetime={isoDate(data.publishedAt)}>{formatDate(data.publishedAt)}</time>
-          {modified && <Fragment> · Updated <time datetime={modified}>{formatDate(data.updatedAt!)}</time></Fragment>}
-          <span> · by <a href="/" rel="author">{site.name}</a></span>
+          <time datetime={isoDate(data.publishedAt)}>{formatDate(data.publishedAt, lang)}</time>
+          {modified && <Fragment> · {text.updated} <time datetime={modified}>{formatDate(data.updatedAt!, lang)}</time></Fragment>}
+          <span> · {text.by} <a href="/" rel="author" lang="en">{site.name}</a></span>
         </p>
-        <TelegramChannel />
+        <TelegramChannel lang={lang} />
       </header>
 
       {data.cover && (
@@ -62,8 +70,8 @@ const modified = data.updatedAt && isoDate(data.updatedAt) !== isoDate(data.publ
       )}
 
       {toc.length > 0 && (
-        <nav class="toc" aria-label="Contents">
-          <p class="toc-title">Contents</p>
+        <nav class="toc" aria-label={text.contents}>
+          <p class="toc-title">{text.contents}</p>
           <ol>{toc.map((item) => <li><a href={`#${item.slug}`}>{item.text}</a></li>)}</ol>
         </nav>
       )}
@@ -72,23 +80,23 @@ const modified = data.updatedAt && isoDate(data.updatedAt) !== isoDate(data.publ
     </article>
 
     <div class="post-end">
-      <ShareBar url={address} title={data.title} />
+      <ShareBar url={address} title={data.title} lang={lang} />
       {related && (
-        <a class="post-related" href={`/works/${related.slug}`}>
-          <span class="post-end-label">The case behind this</span>
+        <a class="post-related" href={`/works/${related.slug}`} lang="en">
+          <span class="post-end-label" lang={lang}>{text.caseBehind}</span>
           <strong>{related.title}</strong>
           {related.summary && <span>{shortText(related.summary, 120)}</span>}
         </a>
       )}
       <div class="post-contact">
-        <p>{site.ctaTitle}</p>
-        <a class="pill-btn" href="/contacts">Text me →</a>
+        <p>{text.contactTitle || site.ctaTitle}</p>
+        <a class="pill-btn" href="/contacts" lang={lang}>{text.contactButton}</a>
       </div>
     </div>
 
     {more.length > 0 && (
       <section class="post-more" aria-labelledby="moreTitle">
-        <h2 id="moreTitle">More articles</h2>
+        <h2 id="moreTitle">{text.moreArticles}</h2>
         <div class="blog-list" style={`--n:${more.length}`}>
           {more.map((item) => <PostCard post={item} />)}
         </div>

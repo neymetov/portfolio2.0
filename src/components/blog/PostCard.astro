@@ -1,18 +1,21 @@
 ---
 import { imageSizeOf } from '../../lib/image-size';
-import { formatDate, isoDate } from '../../lib/post-rules';
+import { formatDate, isoDate, langOf } from '../../lib/post-rules';
+import { blogText, postPath, topicLabel } from '../../lib/i18n';
 import type { Post } from '../../lib/posts';
 
 interface Props { post: Post; eager?: boolean }
 const { post, eager = false } = Astro.props;
 const { data } = post;
 const size = await imageSizeOf(data.cover);
+const lang = langOf(post);
+const text = blogText(lang);
 ---
-<a class="blog-card" href={`/blog/${post.slug}`}>
+<a class="blog-card" href={postPath(lang, post.slug)}>
   <div class="blog-card-media">
     {data.cover && <img src={data.cover} alt={data.coverAlt ?? ''} width={size?.width ?? 1600} height={size?.height ?? 900} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable="false" />}
   </div>
-  <p class="blog-meta"><time datetime={isoDate(data.publishedAt)}>{formatDate(data.publishedAt)}</time><span aria-hidden="true"> · </span>{data.topic}{post.draft && <span class="draft-badge">Draft</span>}</p>
+  <p class="blog-meta"><time datetime={isoDate(data.publishedAt)}>{formatDate(data.publishedAt, lang)}</time><span aria-hidden="true"> · </span>{topicLabel(lang, data.topic)}{post.draft && <span class="draft-badge">{text.draft}</span>}</p>
   <h2>{data.title}</h2>
   <p class="blog-desc">{data.description}</p>
 </a>

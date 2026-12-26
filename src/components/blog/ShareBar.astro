@@ -1,14 +1,16 @@
 ---
 import { shareLinks } from '../../lib/share-links';
+import { blogText, type Lang } from '../../lib/i18n';
 
 // "Share" under an article: a link for each network, and a button that copies the address (needs JavaScript, so it is hidden without it).
-interface Props { url: string; title: string }
-const { url, title } = Astro.props;
+interface Props { url: string; title: string; lang?: Lang }
+const { url, title, lang = 'en' } = Astro.props;
+const text = blogText(lang);
 const targets = shareLinks(url, title);
 ---
-<div class="share" role="group" aria-label="Share this article">
-  <span class="share-label">Share</span>
-  {targets.map((target) => <a href={target.href} target="_blank" rel="noopener noreferrer" aria-label={`Share on ${target.label}`}>{target.label}</a>)}
-  <button type="button" data-copy={url} hidden>Copy link</button>
+<div class="share" role="group" aria-label={text.shareGroup}>
+  <span class="share-label">{text.share}</span>
+  {targets.map((target) => <a href={target.href} target="_blank" rel="noopener noreferrer" aria-label={text.shareOn(target.label)}>{target.label}</a>)}
+  <button type="button" data-copy={url} data-copied={text.linkCopied} hidden>{text.copyLink}</button>
   <span class="share-note" role="status" aria-live="polite"></span>
 </div>

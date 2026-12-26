@@ -341,7 +341,7 @@ export default config({
       slugField: 'title',
       format: { contentField: 'content' },
       entryLayout: 'content',
-      columns: ['title', 'status', 'publishedAt'],
+      columns: ['title', 'lang', 'status', 'publishedAt'],
       schema: {
         title: fields.slug({
           name: { label: 'Title', validation: { isRequired: true } },
@@ -351,9 +351,23 @@ export default config({
             validation: { pattern: { regex: /^[a-z0-9]+(-[a-z0-9]+)*$/, message: 'Lowercase Latin letters, digits and single hyphens only' } },
           },
         }),
+        lang: fields.select({
+          label: 'Language',
+          description: 'English articles live at /blog, Azerbaijani ones at /az/blog. Pick the language the text is written in.',
+          defaultValue: 'en',
+          options: [
+            { label: 'English', value: 'en' },
+            { label: 'Azerbaijani (Azərbaycanca)', value: 'az' },
+          ],
+        }),
+        translationOf: fields.relationship({
+          label: 'Translation of',
+          description: 'Only for a translation: choose the article this one translates. Then the language switch appears on both and search engines learn they are the same article. Leave empty for an article that has no pair.',
+          collection: 'posts',
+        }),
         status: fields.select({
           label: 'Status',
-          description: 'Draft: not on the site at all. Ready: published, with its cover, alt text and description filled in.',
+          description: 'Draft: not on the site at all. Ready: published, with its cover, alt text and description filled in. Each language version has its own status.',
           defaultValue: 'draft',
           options: [
             { label: 'Draft', value: 'draft' },

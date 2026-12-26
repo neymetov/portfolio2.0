@@ -1,0 +1,14 @@
+---
+import BlogRoute from '../../../components/blog/BlogRoute.astro';
+import { blogStaticPaths } from '../../../lib/posts';
+
+export const prerender = true;
+
+/* The blog list and every article of this language. With no published article there is nothing to build: no page, no feed. */
+export async function getStaticPaths() {
+  return blogStaticPaths('az');
+}
+
+const { slug } = Astro.props;
+---
+<BlogRoute lang="az" slug={slug} />

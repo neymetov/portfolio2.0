@@ -1,0 +1,15 @@
+---
+import { LANGS, LANG_LABEL, LANG_NAME, blogText, type Lang } from '../../lib/i18n';
+
+// EN | AZ: shown only where the page exists in both languages, and always leads to the matching page.
+interface Props { lang: Lang; versions: Partial<Record<Lang, string>> }
+const { lang, versions } = Astro.props;
+const shown = LANGS.filter((code) => versions[code]);
+---
+{shown.length > 1 && (
+  <nav class="lang-switch" aria-label={blogText(lang).language}>
+    {shown.map((code) => (
+      <a href={versions[code]} lang={code} hreflang={code} aria-label={LANG_NAME[code]} aria-current={code === lang ? 'true' : undefined} class:list={{ on: code === lang }}>{LANG_LABEL[code]}</a>
+    ))}
+  </nav>
+)}

@@ -23,6 +23,8 @@ const posts = defineCollection({
       })
       .nullish(),
     relatedProject: z.string().nullish(),
+    lang: z.enum(['en', 'az']).default('en'),
+    translationOf: z.string().nullish(),
   }),
 });
 

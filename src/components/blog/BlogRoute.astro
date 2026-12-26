@@ -1,0 +1,24 @@
+---
+import BlogList from './BlogList.astro';
+import PostPage from './PostPage.astro';
+import { blogBase, postPath, type Lang } from '../../lib/i18n';
+import { langOf, postsIn, translationFor } from '../../lib/post-rules';
+import { getSitePosts } from '../../lib/posts';
+
+// One blog language: the list at its address, or one article. Pairs of translations know about each other.
+interface Props { lang: Lang; slug?: string }
+const { lang, slug } = Astro.props;
+const all = await getSitePosts();
+const posts = postsIn(all, lang);
+const post = slug ? posts.find((item) => item.slug === slug) : undefined;
+const other: Lang = lang === 'en' ? 'az' : 'en';
+
+let versions: Partial<Record<Lang, string>>;
+if (post) {
+  const mate = translationFor(post, all);
+  versions = { [lang]: postPath(lang, post.slug), ...(mate ? { [langOf(mate)]: postPath(langOf(mate), mate.slug) } : {}) };
+} else {
+  versions = { [lang]: blogBase(lang), ...(postsIn(all, other).length ? { [other]: blogBase(other) } : {}) };
+}
+---
+{post ? <PostPage post={post} posts={posts} versions={versions} /> : <BlogList posts={posts} lang={lang} versions={versions} />}

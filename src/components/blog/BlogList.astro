@@ -1,16 +1,21 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import LangSwitch from './LangSwitch.astro';
 import PostCard from './PostCard.astro';
 import TelegramChannel from './TelegramChannel.astro';
+import { blogText, type Lang } from '../../lib/i18n';
+import { hreflangFor } from '../../lib/seo';
 import type { Post } from '../../lib/posts';
 
-interface Props { posts: Post[] }
-const { posts } = Astro.props;
+interface Props { posts: Post[]; lang: Lang; versions: Partial<Record<Lang, string>> }
+const { posts, lang, versions } = Astro.props;
+const text = blogText(lang);
 ---
-<BaseLayout title="Blog — Elshan Neymatov" heading="Blog" page="blog" description="Notes on design systems, design teams and the craft of brand design, by Elshan Neymatov.">
+<BaseLayout title={text.blogTitle} heading={text.blog} page="blog" lang={lang} alternates={hreflangFor(versions)} description={text.blogDescription}>
   <main id="view-blog" class="view blog-view">
-    <h1 class="sr-only">Blog</h1>
-    <TelegramChannel />
+    <h1 class="sr-only">{text.blog}</h1>
+    <LangSwitch lang={lang} versions={versions} />
+    <TelegramChannel lang={lang} />
     <div class="blog-list">
       {posts.map((post, index) => <PostCard post={post} eager={index === 0} />)}
     </div>

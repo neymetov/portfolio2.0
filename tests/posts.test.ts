@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatDate, isoDate, nextPostIn, otherPosts, readyProblems, sortPosts, tocItems, visiblePosts, type PostData } from '../src/lib/post-rules';
+import { formatDate, isoDate, langOf, nextPostIn, otherPosts, postsIn, readyProblems, sortPosts, tocItems, translationFor, visiblePosts, type PostData } from '../src/lib/post-rules';
+import { blogBase, blogText, feedPath, postPath, topicLabel } from '../src/lib/i18n';
 import { parseImageSize } from '../src/lib/image-size';
 
 const data = (over: Partial<PostData> = {}): PostData => ({
@@ -60,7 +61,7 @@ test('picture sizes are read from the file header', () => {
   assert.equal(parseImageSize(new Uint8Array(40)), null);
 });
 
-import { blogPostingJsonLd, buildRss, buildSitemap, personJsonLd, xmlEscape } from '../src/lib/seo';
+import { blogPostingJsonLd, buildRss, buildSitemap, hreflangFor, personJsonLd, xmlEscape } from '../src/lib/seo';
 
 test('the sitemap lists absolute, clean addresses with optional dates', () => {
   const xml = buildSitemap('https://example.com/', [{ path: '/' }, { path: '/works/' }, { path: '/blog/a', lastmod: '2026-01-02' }]);
@@ -126,4 +127,62 @@ test('share links carry the address and the title, safely encoded', () => {
   assert.ok(byId.x.includes('text=Tom%20%26%20%22Jerry%22'));
   assert.ok(byId.whatsapp.startsWith('https://wa.me/?text=Tom%20%26%20%22Jerry%22%20https'));
   assert.ok(links.every((l) => l.href.startsWith('https://') && !/\s|"/.test(l.href)));
+});
+
+test('articles without a language are English; the lists never mix languages', () => {
+  const list = [post('a'), post('b', { lang: 'az' }), post('c', { lang: 'en' })];
+  assert.equal(langOf(list[0]), 'en');
+  assert.deepEqual(postsIn(list, 'en').map((p) => p.slug), ['a', 'c']);
+  assert.deepEqual(postsIn(list, 'az').map((p) => p.slug), ['b']);
+});
+
+test('a translation pair is found from both sides, and only across languages', () => {
+  const list = [post('en-a'), post('az-a', { lang: 'az', translationOf: 'en-a' }), post('lonely'), post('az-b', { lang: 'az', translationOf: 'missing' }), post('same', { translationOf: 'en-a' })];
+  assert.equal(translationFor(list[0], list)?.slug, 'az-a');
+  assert.equal(translationFor(list[1], list)?.slug, 'en-a');
+  assert.equal(translationFor(list[2], list), undefined);
+  assert.equal(translationFor(list[3], list), undefined); // points at an article that is not published
+  assert.equal(translationFor(list[4], list), undefined); // same language: not a translation
+});
+
+test('addresses, dates and labels follow the language', () => {
+  assert.equal(blogBase('en'), '/blog');
+  assert.equal(blogBase('az'), '/az/blog');
+  assert.equal(postPath('az', 'x'), '/az/blog/x');
+  assert.equal(feedPath('az'), '/az/rss.xml');
+  assert.equal(formatDate(new Date('2026-12-24'), 'en'), '24 December 2026');
+  assert.equal(formatDate(new Date('2026-12-24'), 'az'), '24 dekabr 2026');
+  assert.equal(topicLabel('az', 'Craft'), 'Sənətkarlıq');
+  assert.equal(topicLabel('en', 'Craft'), 'Craft');
+  assert.ok(blogText('az').shareOn('X').includes('X'));
+});
+
+test('hreflang lists every version plus x-default (English), and nothing for a lone page', () => {
+  assert.deepEqual(hreflangFor({ en: '/blog/a' }), []);
+  assert.deepEqual(hreflangFor({ az: '/az/blog/a' }), []);
+  assert.deepEqual(hreflangFor({ en: '/blog/a', az: '/az/blog/b' }), [
+    { lang: 'en', path: '/blog/a' },
+    { lang: 'az', path: '/az/blog/b' },
+    { lang: 'x-default', path: '/blog/a' },
+  ]);
+});
+
+test('the sitemap carries the language alternates of a page', () => {
+  const xml = buildSitemap('https://example.com', [{ path: '/blog/a', alternates: hreflangFor({ en: '/blog/a', az: '/az/blog/b' }) }, { path: '/works' }]);
+  assert.match(xml, /xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/);
+  assert.match(xml, /<xhtml:link rel="alternate" hreflang="az" href="https:\/\/example\.com\/az\/blog\/b"\/>/);
+  assert.match(xml, /hreflang="x-default" href="https:\/\/example\.com\/blog\/a"/);
+  assert.ok(!buildSitemap('https://example.com', [{ path: '/' }]).includes('xhtml'));
+});
+
+test('the Azerbaijani feed and structured data point at /az/blog', () => {
+  const item = { slug: 'x', data: { title: 'T', description: 'd', publishedAt: new Date('2026-01-10'), topic: 'Craft' as const, lang: 'az' as const } };
+  const xml = buildRss('https://example.com', { name: 'N', blogName: 'Bloq', description: 'd' }, [item], 'az');
+  assert.match(xml, /<title>N — Bloq<\/title>/);
+  assert.match(xml, /<link>https:\/\/example\.com\/az\/blog\/x<\/link>/);
+  assert.match(xml, /<language>az<\/language>/);
+  assert.match(xml, /href="https:\/\/example\.com\/az\/rss\.xml"/);
+  const ld = blogPostingJsonLd('https://example.com', { slug: 'x', data: data({ lang: 'az' }) }, { name: 'N' });
+  assert.equal(ld.inLanguage, 'az');
+  assert.equal(ld.mainEntityOfPage['@id'], 'https://example.com/az/blog/x');
 });

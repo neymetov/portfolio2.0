@@ -4,6 +4,7 @@ import Services from '../components/Services.astro';
 import Competencies from '../components/Competencies.astro';
 import BlogBlock from '../components/blog/BlogBlock.astro';
 import { getSitePosts } from '../lib/posts';
+import { postsIn } from '../lib/post-rules';
 import { personJsonLd } from '../lib/seo';
 import site from '../lib/site';
 import { previewImages, projects } from '../lib/projects';
@@ -11,7 +12,7 @@ import { yearsSince } from '../lib/years';
 
 export const prerender = true;
 
-const posts = await getSitePosts();
+const posts = postsIn(await getSitePosts(), 'en'); // the rest of the site is English: only English articles are offered here
 const origin = (Astro.site ?? Astro.url).toString();
 /* picked in the admin (up to 3), shown in that order */
 const featuredProjects = (site.featuredProjects ?? []).flatMap((slug) => projects.find((project) => project.slug === slug) ?? []).slice(0, 3);

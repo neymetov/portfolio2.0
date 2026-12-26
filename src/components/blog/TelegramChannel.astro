@@ -1,14 +1,17 @@
 ---
 import site from '../../lib/site';
+import { blogText, type Lang } from '../../lib/i18n';
 
 // A pill that leads to the Telegram channel. On desktop it floats at the bottom right, beside the bottom bar;
 // on phones and tablets it sits in the page (under the byline, at the top of the list).
 // It exists once the link is filled in (Site content), and in development with a note.
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
 const link = site.telegramChannel || '';
 ---
 {(link || import.meta.env.DEV) && (
   <a class="tg-float" href={link || undefined} data-todo={link ? undefined : 'Telegram channel'} {...(link ? { target: '_blank', rel: 'noopener' } : {})}>
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 11.5l17-7.5-3 16-5.5-4.5-3 3v-4.5l8-7.5-10 6z"/></svg>
-    <span>Telegram channel</span>
+    <span>{blogText(lang).telegramChannel}</span>
   </a>
 )}

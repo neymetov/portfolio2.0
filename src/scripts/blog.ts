@@ -19,7 +19,7 @@ export const init = () => {
         document.execCommand('copy');
         area.remove();
       }
-      if (note) note.textContent = 'Link copied';
+      if (note) note.textContent = button.dataset.copied ?? 'Link copied';
       window.clearTimeout(timer);
       timer = window.setTimeout(() => note && (note.textContent = ''), 2200);
     });

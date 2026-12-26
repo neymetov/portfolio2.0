@@ -4,6 +4,9 @@ import '../styles/global.css';
 import site from '../lib/site';
 import type { Theme } from '../lib/theme';
 import { getPosts } from '../lib/posts';
+import { OG_LOCALE, feedPath, blogText, type Lang } from '../lib/i18n';
+import { postsIn } from '../lib/post-rules';
+import type { SitemapAlternate } from '../lib/seo';
 
 interface Props {
   title: string;
@@ -17,6 +20,10 @@ interface Props {
   article?: { published: string; modified?: string; author: string; section?: string };
   /** Structured data, only what is visible on the page. */
   jsonLd?: Record<string, unknown>[];
+  /** The language of the page content. Only the blog has a second language; the site around it stays English. */
+  lang?: Lang;
+  /** The same page in other languages (`hreflang`), absolute paths, only when those pages exist. */
+  alternates?: SitemapAlternate[];
 }
 
 const {
@@ -29,6 +36,8 @@ const {
   ogType = 'website',
   article,
   jsonLd = [],
+  lang = 'en',
+  alternates = [],
 } = Astro.props;
 
 // A case landing replaces the pink frame and page colours; the values live on <html> so they can cross-fade.
@@ -52,10 +61,12 @@ const autoTheme = page === 'about' || page === 'works' || page === 'contacts' ||
 const DARK_FRAME = '#22222e';
 // the blog sits under About in the bar (it has no tab of its own); a project page belongs to Works
 const activeTab = page === 'case' || page === 'notfound' ? 'works' : page === 'blog' || page === 'post' ? 'about' : page;
-const hasFeed = (await getPosts()).length > 0;
+const hasFeed = postsIn(await getPosts(), lang).length > 0;
+const absolute = (path: string) => new URL(path, origin).toString();
+const otherLocales = [...new Set(alternates.map((alt) => alt.lang).filter((code): code is Lang => code === 'en' || code === 'az' ).filter((code) => code !== lang))];
 ---
 <!doctype html>
-<html lang="en" class:list={{ 'theme-dark': theme?.mode === 'dark', 'auto-theme': autoTheme }} style={themeStyle}>
+<html lang={lang} class:list={{ 'theme-dark': theme?.mode === 'dark', 'auto-theme': autoTheme }} style={themeStyle}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -69,7 +80,10 @@ const hasFeed = (await getPosts()).length > 0;
       <meta name="theme-color" content={theme?.frame ?? '#ff62ed'} />
     )}
     <link rel="canonical" href={canonical} />
+    {alternates.map((alt) => <link rel="alternate" hreflang={alt.lang} href={absolute(alt.path)} />)}
     <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    {otherLocales.map((code) => <meta property="og:locale:alternate" content={OG_LOCALE[code]} />)}
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
@@ -89,7 +103,7 @@ const hasFeed = (await getPosts()).length > 0;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    {hasFeed && <link rel="alternate" type="application/rss+xml" title={`${site.name} — Blog`} href="/rss.xml" />}
+    {hasFeed && <link rel="alternate" type="application/rss+xml" title={`${site.name} — ${blogText(lang).blog}`} href={feedPath(lang)} />}
     {jsonLd.map((data) => <script is:inline type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />)}
     <link rel="preload" href="/fonts/satoshi-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/satoshi-500.woff2" as="font" type="font/woff2" crossorigin />
@@ -106,7 +120,7 @@ const hasFeed = (await getPosts()).length > 0;
     <slot />
 
     <div class="todo-tip" id="todoTip" role="status"></div>
-    <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lb" id="lb" lang="en" hidden role="dialog" aria-modal="true" aria-label="Image viewer">
       <div class="lb-stage"></div>
       <button class="lb-btn lb-prev" aria-label="Previous image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button class="lb-btn lb-next" aria-label="Next image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -114,7 +128,7 @@ const hasFeed = (await getPosts()).length > 0;
       <span class="lb-count" aria-live="polite"></span>
     </div>
 
-    <footer>
+    <footer lang="en">
       {(page === 'about' || page === 'contacts') && (
         <Fragment>
       {/* without an uploaded file the button explains itself with the "coming soon" tip */}
@@ -126,7 +140,7 @@ const hasFeed = (await getPosts()).length > 0;
       )}
     </footer>
 
-    <nav class="pill" id="pill" aria-label="Site" transition:persist>
+    <nav class="pill" id="pill" lang="en" aria-label="Site" transition:persist>
       <span class="ind"></span>
       {tabs.map((tab) => (
         <a href={tab.href} data-s={tab.id} data-astro-prefetch="viewport" class:list={{ on: tab.id === activeTab }} aria-current={tab.id === activeTab ? 'page' : undefined}>{tab.label}</a>
