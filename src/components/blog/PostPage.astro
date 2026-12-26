@@ -5,6 +5,7 @@ import { imageSizeOf } from '../../lib/image-size';
 import { formatDate, isoDate, otherPosts, tocItems } from '../../lib/post-rules';
 import PostCard from './PostCard.astro';
 import ShareBar from './ShareBar.astro';
+import TelegramChannel from './TelegramChannel.astro';
 import { projects } from '../../lib/projects';
 import { POST_COLOURS, resolveTheme } from '../../lib/theme';
 import { shortText } from '../../lib/share';
@@ -24,7 +25,6 @@ const style = `--t-bg:${theme.bg};--t-surface:${theme.surface};--t-text:${theme.
 const cover = await imageSizeOf(data.cover);
 const more = otherPosts(posts, post.slug);
 const address = new URL(`/blog/${post.slug}`, origin).toString();
-const channel = site.telegramChannel || '';
 const related = data.relatedProject ? projects.find((project) => project.slug === data.relatedProject) : undefined;
 const description = shortText(data.description);
 const jsonLd = blogPostingJsonLd(origin, post, { name: site.name });
@@ -52,6 +52,7 @@ const modified = data.updatedAt && isoDate(data.updatedAt) !== isoDate(data.publ
           {modified && <Fragment> · Updated <time datetime={modified}>{formatDate(data.updatedAt!)}</time></Fragment>}
           <span> · by <a href="/" rel="author">{site.name}</a></span>
         </p>
+        <TelegramChannel />
       </header>
 
       {data.cover && (
@@ -70,11 +71,8 @@ const modified = data.updatedAt && isoDate(data.updatedAt) !== isoDate(data.publ
       <div class="prose"><Content /></div>
     </article>
 
-    <footer class="post-end">
+    <div class="post-end">
       <ShareBar url={address} title={data.title} />
-      {(channel || import.meta.env.DEV) && (
-        <a class="post-tg" href={channel || undefined} data-todo={channel ? undefined : 'Telegram channel'} {...(channel ? { target: '_blank', rel: 'noopener' } : {})}>Telegram channel <span aria-hidden="true">→</span></a>
-      )}
       {related && (
         <a class="post-related" href={`/works/${related.slug}`}>
           <span class="post-end-label">The case behind this</span>
@@ -86,7 +84,7 @@ const modified = data.updatedAt && isoDate(data.updatedAt) !== isoDate(data.publ
         <p>{site.ctaTitle}</p>
         <a class="pill-btn" href="/contacts">Text me →</a>
       </div>
-    </footer>
+    </div>
 
     {more.length > 0 && (
       <section class="post-more" aria-labelledby="moreTitle">
