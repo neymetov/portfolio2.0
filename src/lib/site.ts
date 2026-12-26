@@ -2,7 +2,7 @@ import data from '../data/site.json';
 
 /** Keystatic leaves empty fields out of the JSON when saving, so everything it may omit is optional here. */
 type Raw = typeof data;
-interface Site extends Omit<Raw, 'featuredProjects' | 'cv' | 'whatsapp' | 'telegram' | 'socials' | 'whatsappChat' | 'telegramChat'> {
+interface Site extends Omit<Raw, 'featuredProjects' | 'cv' | 'whatsapp' | 'telegram' | 'socials' | 'whatsappChat' | 'telegramChat' | 'telegramChannel'> {
   featuredProjects?: string[];
   cv?: string;
   /** Link to the Telegram channel; the button shows up when it is set. */
