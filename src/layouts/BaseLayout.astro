@@ -115,7 +115,7 @@ const hasFeed = (await getPosts()).length > 0;
     </div>
 
     <footer>
-      {page !== 'blog' && (
+      {(page === 'about' || page === 'contacts') && (
         <Fragment>
       {/* without an uploaded file the button explains itself with the "coming soon" tip */}
       <a class="cv-btn" href={site.cv || undefined} data-todo={site.cv ? undefined : 'CV file'} {...(site.cv ? { target: '_blank', rel: 'noopener' } : {})}>

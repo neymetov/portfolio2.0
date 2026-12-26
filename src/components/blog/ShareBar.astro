@@ -1,0 +1,14 @@
+---
+import { shareLinks } from '../../lib/share-links';
+
+// "Share" under an article: a link for each network, and a button that copies the address (needs JavaScript, so it is hidden without it).
+interface Props { url: string; title: string }
+const { url, title } = Astro.props;
+const targets = shareLinks(url, title);
+---
+<div class="share" role="group" aria-label="Share this article">
+  <span class="share-label">Share</span>
+  {targets.map((target) => <a href={target.href} target="_blank" rel="noopener noreferrer" aria-label={`Share on ${target.label}`}>{target.label}</a>)}
+  <button type="button" data-copy={url} hidden>Copy link</button>
+  <span class="share-note" role="status" aria-live="polite"></span>
+</div>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatDate, isoDate, nextPostIn, readyProblems, sortPosts, tocItems, visiblePosts, type PostData } from '../src/lib/post-rules';
+import { formatDate, isoDate, nextPostIn, otherPosts, readyProblems, sortPosts, tocItems, visiblePosts, type PostData } from '../src/lib/post-rules';
 import { parseImageSize } from '../src/lib/image-size';
 
 const data = (over: Partial<PostData> = {}): PostData => ({
@@ -107,4 +107,23 @@ test('body and secondary text keep a 4.5:1 contrast in every ready-made theme an
 test('the red accent is not text colour: on the light page it does not reach 4.5:1', () => {
   // the reason links are black and underlined in articles
   assert.ok(contrast(POST_COLOURS.accent, POST_COLOURS.bg) < 4.5);
+});
+
+import { shareLinks } from '../src/lib/share-links';
+
+test('other articles: the newest ones, never the current one, at most three', () => {
+  const list = ['a', 'b', 'c', 'd', 'e'].map((slug) => ({ slug }));
+  assert.deepEqual(otherPosts(list, 'a').map((p) => p.slug), ['b', 'c', 'd']);
+  assert.deepEqual(otherPosts(list, 'c', 2).map((p) => p.slug), ['a', 'b']);
+  assert.deepEqual(otherPosts([{ slug: 'only' }], 'only'), []);
+});
+
+test('share links carry the address and the title, safely encoded', () => {
+  const links = shareLinks('https://example.com/blog/a b?x=1&y=2', 'Tom & "Jerry"');
+  const byId = Object.fromEntries(links.map((l) => [l.id, l.href]));
+  assert.deepEqual(links.map((l) => l.id), ['linkedin', 'x', 'telegram', 'whatsapp', 'facebook']);
+  assert.ok(byId.linkedin.includes(encodeURIComponent('https://example.com/blog/a b?x=1&y=2')));
+  assert.ok(byId.x.includes('text=Tom%20%26%20%22Jerry%22'));
+  assert.ok(byId.whatsapp.startsWith('https://wa.me/?text=Tom%20%26%20%22Jerry%22%20https'));
+  assert.ok(links.every((l) => l.href.startsWith('https://') && !/\s|"/.test(l.href)));
 });

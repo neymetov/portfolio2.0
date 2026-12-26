@@ -5,6 +5,8 @@ type Raw = typeof data;
 interface Site extends Omit<Raw, 'featuredProjects' | 'cv' | 'whatsapp' | 'telegram' | 'socials' | 'whatsappChat' | 'telegramChat'> {
   featuredProjects?: string[];
   cv?: string;
+  /** Link to the Telegram channel; the button shows up when it is set. */
+  telegramChannel?: string;
   whatsapp?: string;
   telegram?: string;
   socials: { label: string; url?: string }[];

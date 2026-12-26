@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from './PostCard.astro';
+import site from '../../lib/site';
 import type { Post } from '../../lib/posts';
 
 interface Props { posts: Post[] }
@@ -12,5 +13,8 @@ const { posts } = Astro.props;
     <div class="blog-list">
       {posts.map((post, index) => <PostCard post={post} eager={index === 0} />)}
     </div>
+    {(site.telegramChannel || import.meta.env.DEV) && (
+      <p class="blog-channel"><a class="pill-btn" href={site.telegramChannel || undefined} data-todo={site.telegramChannel ? undefined : 'Telegram channel'} {...(site.telegramChannel ? { target: '_blank', rel: 'noopener' } : {})}>Telegram channel →</a></p>
+    )}
   </main>
 </BaseLayout>

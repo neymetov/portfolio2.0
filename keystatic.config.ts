@@ -148,6 +148,7 @@ export default config({
         contactText: fields.text({ label: 'Contacts text', multiline: true }),
         whatsapp: fields.text({ label: 'WhatsApp link or number', description: 'A full link, e.g. https://wa.me/username, or digits with country code, e.g. 994501234567' }),
         telegram: fields.text({ label: 'Telegram username', description: 'Without @' }),
+        telegramChannel: fields.text({ label: 'Telegram channel link', description: 'The full link, e.g. https://t.me/yourchannel. The "Telegram channel" button on the blog appears when this is filled in.' }),
         whatsappChat: chat('WhatsApp chat preview'),
         telegramChat: chat('Telegram chat preview'),
         socials: fields.array(
@@ -403,7 +404,7 @@ export default config({
                 alt: fields.text({ label: 'Alt text', description: 'Describe what the picture shows.', validation: { isRequired: true } }),
                 caption: fields.text({ label: 'Caption' }),
                 width: fields.select({
-                  label: 'Width',
+                  label: 'Width (no effect: pictures always match the text column)',
                   defaultValue: 'text',
                   options: [
                     { label: 'Text column', value: 'text' },

@@ -2,7 +2,9 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { imageSizeOf } from '../../lib/image-size';
-import { formatDate, isoDate, nextPostIn, tocItems } from '../../lib/post-rules';
+import { formatDate, isoDate, otherPosts, tocItems } from '../../lib/post-rules';
+import PostCard from './PostCard.astro';
+import ShareBar from './ShareBar.astro';
 import { projects } from '../../lib/projects';
 import { POST_COLOURS, resolveTheme } from '../../lib/theme';
 import { shortText } from '../../lib/share';
@@ -14,17 +16,19 @@ interface Props { post: Post; posts: Post[] }
 const { post, posts } = Astro.props;
 const { data } = post;
 
+const origin = (Astro.site ?? Astro.url).toString();
 const { Content, headings } = await render(post.entry);
 const toc = tocItems(headings);
 const theme = resolveTheme(data.theme ?? { discriminant: 'custom', value: POST_COLOURS });
 const style = `--t-bg:${theme.bg};--t-surface:${theme.surface};--t-text:${theme.text};--t-muted:${theme.muted};--t-accent:${theme.accent}`;
 const cover = await imageSizeOf(data.cover);
-const next = nextPostIn(posts, post.slug);
+const more = otherPosts(posts, post.slug);
+const address = new URL(`/blog/${post.slug}`, origin).toString();
+const channel = site.telegramChannel || '';
 const related = data.relatedProject ? projects.find((project) => project.slug === data.relatedProject) : undefined;
 const description = shortText(data.description);
-const origin = (Astro.site ?? Astro.url).toString();
 const jsonLd = blogPostingJsonLd(origin, post, { name: site.name });
-const modified = data.updatedAt ? isoDate(data.updatedAt) : undefined;
+const modified = data.updatedAt && isoDate(data.updatedAt) !== isoDate(data.publishedAt) ? isoDate(data.updatedAt) : undefined;
 ---
 <BaseLayout
   title={`${data.title} — ${site.name}`}
@@ -67,6 +71,10 @@ const modified = data.updatedAt ? isoDate(data.updatedAt) : undefined;
     </article>
 
     <footer class="post-end">
+      <ShareBar url={address} title={data.title} />
+      {(channel || import.meta.env.DEV) && (
+        <a class="post-tg" href={channel || undefined} data-todo={channel ? undefined : 'Telegram channel'} {...(channel ? { target: '_blank', rel: 'noopener' } : {})}>Telegram channel <span aria-hidden="true">→</span></a>
+      )}
       {related && (
         <a class="post-related" href={`/works/${related.slug}`}>
           <span class="post-end-label">The case behind this</span>
@@ -74,17 +82,19 @@ const modified = data.updatedAt ? isoDate(data.updatedAt) : undefined;
           {related.summary && <span>{shortText(related.summary, 120)}</span>}
         </a>
       )}
-      {next && (
-        <a class="post-related" href={`/blog/${next.slug}`}>
-          <span class="post-end-label">Next article</span>
-          <strong>{next.data.title}</strong>
-          <span>{next.data.description}</span>
-        </a>
-      )}
       <div class="post-contact">
         <p>{site.ctaTitle}</p>
         <a class="pill-btn" href="/contacts">Text me →</a>
       </div>
     </footer>
+
+    {more.length > 0 && (
+      <section class="post-more" aria-labelledby="moreTitle">
+        <h2 id="moreTitle">More articles</h2>
+        <div class="blog-list" style={`--n:${more.length}`}>
+          {more.map((item) => <PostCard post={item} />)}
+        </div>
+      </section>
+    )}
   </main>
 </BaseLayout>

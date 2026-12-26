@@ -56,3 +56,6 @@ export const tocItems = (headings: readonly { depth: number; slug: string; text:
   const h2 = headings.filter((heading) => heading.depth === 2);
   return h2.length >= 4 ? h2 : [];
 };
+
+/** Up to `limit` other articles to offer at the end of an article: the newest ones, never the current one. */
+export const otherPosts = <T extends { slug: string }>(list: readonly T[], slug: string, limit = 3): T[] => list.filter((post) => post.slug !== slug).slice(0, limit);
