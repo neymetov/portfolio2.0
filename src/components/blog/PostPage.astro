@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { imageSizeOf } from '../../lib/image-size';
-import { formatDate, isoDate, langOf, otherPosts, tocItems } from '../../lib/post-rules';
+import { formatDate, isoDate, langOf, otherPosts } from '../../lib/post-rules';
 import { blogText, postPath, topicLabel, type Lang } from '../../lib/i18n';
 import LangSwitch from './LangSwitch.astro';
 import PostCard from './PostCard.astro';
@@ -23,8 +23,7 @@ const text = blogText(lang);
 const topic = topicLabel(lang, data.topic);
 
 const origin = (Astro.site ?? Astro.url).toString();
-const { Content, headings } = await render(post.entry);
-const toc = tocItems(headings);
+const { Content } = await render(post.entry);
 const theme = resolveTheme(data.theme ?? { discriminant: 'light' });
 const style = `--t-bg:${theme.bg};--t-surface:${theme.surface};--t-text:${theme.text};--t-muted:${theme.muted};--t-accent:${theme.accent}`;
 const cover = await imageSizeOf(data.cover);
@@ -67,13 +66,6 @@ const modified = data.updatedAt && isoDate(data.updatedAt) !== isoDate(data.publ
         <figure class="post-cover" data-reveal>
           <img src={data.cover} alt={data.coverAlt ?? ''} width={cover?.width ?? 1600} height={cover?.height ?? 900} fetchpriority="high" decoding="async" draggable="false" />
         </figure>
-      )}
-
-      {toc.length > 0 && (
-        <nav class="toc" aria-label={text.contents}>
-          <p class="toc-title">{text.contents}</p>
-          <ol>{toc.map((item) => <li><a href={`#${item.slug}`}>{item.text}</a></li>)}</ol>
-        </nav>
       )}
 
       <div class="prose"><Content /></div>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatDate, isoDate, langOf, nextPostIn, otherPosts, postsIn, readyProblems, sortPosts, tocItems, translationFor, visiblePosts, type PostData } from '../src/lib/post-rules';
+import { formatDate, isoDate, langOf, nextPostIn, otherPosts, postsIn, readyProblems, sortPosts, translationFor, visiblePosts, type PostData } from '../src/lib/post-rules';
 import { blogBase, blogText, feedPath, postPath, topicLabel } from '../src/lib/i18n';
 import { parseImageSize } from '../src/lib/image-size';
 
@@ -45,12 +45,6 @@ test('the next article wraps and is explicit about unknown slugs', () => {
 test('dates are spelled out in UTC', () => {
   assert.equal(formatDate(new Date('2026-12-23')), '23 December 2026');
   assert.equal(isoDate(new Date('2026-12-23T00:00:00Z')), '2026-12-23');
-});
-
-test('the contents list needs four second-level headings', () => {
-  const h = (depth: number, n: number) => ({ depth, slug: `s${n}`, text: `S${n}` });
-  assert.equal(tocItems([h(2, 1), h(2, 2), h(2, 3), h(3, 4)]).length, 0);
-  assert.equal(tocItems([h(2, 1), h(2, 2), h(3, 3), h(2, 4), h(2, 5)]).length, 4);
 });
 
 test('picture sizes are read from the file header', () => {

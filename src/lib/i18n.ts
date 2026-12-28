@@ -26,7 +26,6 @@ export interface BlogText {
   draft: string;
   updated: string;
   by: string;
-  contents: string;
   share: string;
   shareGroup: string;
   shareOn: (network: string) => string;
@@ -49,7 +48,6 @@ const TEXT: Record<Lang, BlogText> = {
     draft: 'Draft',
     updated: 'Updated',
     by: 'by',
-    contents: 'Contents',
     share: 'Share',
     shareGroup: 'Share this article',
     shareOn: (network) => `Share on ${network}`,
@@ -70,7 +68,6 @@ const TEXT: Record<Lang, BlogText> = {
     draft: 'Qaralama',
     updated: 'Yenilənib',
     by: 'müəllif:',
-    contents: 'Mündəricat',
     share: 'Paylaş',
     shareGroup: 'Bu məqaləni paylaş',
     shareOn: (network) => `${network} üzərindən paylaş`,
