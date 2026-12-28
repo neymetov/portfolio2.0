@@ -57,7 +57,7 @@ const tabs = [
   { id: 'contacts', label: 'Contacts', href: '/contacts' },
 ] as const;
 /* About, Works and Contacts follow the device's light or dark setting; project pages keep their own colours */
-const autoTheme = page === 'about' || page === 'works' || page === 'contacts' || page === 'blog';
+const autoTheme = page === 'about' || page === 'works' || page === 'contacts'; // the blog is always light, whatever the device setting
 const DARK_FRAME = '#22222e';
 // the blog sits under About in the bar (it has no tab of its own); a project page belongs to Works
 const activeTab = page === 'case' || page === 'notfound' ? 'works' : page === 'blog' || page === 'post' ? 'about' : page;

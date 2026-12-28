@@ -390,7 +390,7 @@ export default config({
         cover: fields.image({ label: 'Cover', description: '1600 × 900, WebP or AVIF, under 300 KB. Required for Ready.', ...postImages }),
         coverAlt: fields.text({ label: 'Cover alt text', description: 'What the cover shows. Required for Ready.' }),
         shareImage: fields.image({ label: 'Share image (link preview)', description: '1200 × 630. If empty, the cover is used.', ...postImages }),
-        theme: themeField({ kind: 'custom', custom: POST_COLOURS }),
+        theme: themeField({ kind: 'light', custom: POST_COLOURS }),
         relatedProject: fields.relationship({ label: 'Related project', description: 'Shown under the article as "The case behind this".', collection: 'projects' }),
         content: fields.markdoc({
           label: 'Article',
