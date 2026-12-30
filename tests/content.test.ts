@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { CATEGORIES } from '../src/lib/categories';
-import { isVisibleProject, previewImages, usedCategories, type Project } from '../src/lib/project-model';
+import { isVisibleProject, usedCategories } from '../src/lib/project-model';
 
 const dir = join(process.cwd(), 'src/data/projects');
 const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
@@ -40,17 +40,6 @@ test('a project without a status stays published, a draft is hidden outside deve
 test('the Design systems category exists once, for the admin and for the site', () => {
   assert.ok(CATEGORIES.includes('Design systems'));
   assert.equal(new Set(CATEGORIES).size, CATEGORIES.length);
-});
-
-test('previewImages sees the picture of a story section and ignores numbers', () => {
-  const project = {
-    slug: 'p', title: 'P', category: 'Design systems', order: 1, summary: '', description: '', cover: '/cover.webp', coverVideo: '', gallery: [],
-    landing: { discriminant: true, value: { theme: { discriminant: 'dark' }, blocks: [
-      { discriminant: 'stats', value: { items: [{ value: '1', label: 'a' }, { value: '2', label: 'b' }] } },
-      { discriminant: 'section', value: { heading: 'h', text: 't', image: '/section.webp', alt: 'x' } },
-    ] } },
-  } as unknown as Project;
-  assert.deepEqual(previewImages(project), ['/section.webp']);
 });
 
 test('a category with no project is not offered as a filter or a row', () => {

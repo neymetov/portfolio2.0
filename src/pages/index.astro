@@ -7,7 +7,8 @@ import { getSitePosts } from '../lib/posts';
 import { postsIn } from '../lib/post-rules';
 import { personJsonLd } from '../lib/seo';
 import site from '../lib/site';
-import { previewImages, projects } from '../lib/projects';
+import WorkCard from '../components/WorkCard.astro';
+import { projects } from '../lib/projects';
 import { yearsSince } from '../lib/years';
 
 export const prerender = true;
@@ -20,7 +21,6 @@ const featuredProjects = (site.featuredProjects ?? []).flatMap((slug) => project
 const art = '/images/site';
 const person = personJsonLd(origin, { name: site.name, image: `${art}/avatar.webp`, links: site.socials.map((social) => social.url) });
 const careerStart = site.careerStart || '2013-09-01';
-const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const tiltOf = [0, 0, 10, 0, -10];
 const fan = [
   { ft: -14, fx: -190, fy: -40 },
@@ -90,23 +90,7 @@ const fan = [
     <section class="featured" id="works">
       <h2 class="display split">some <em>big</em> projects</h2>
       <div class="items" style={`--n:${Math.max(1, featuredProjects.length)}`}>
-        {featuredProjects.map((project, index) => (
-          <article class="f-item">
-            <a class:list={['stack', { mirror: index % 2 === 0 }]} href={`/works/${project.slug}`} aria-label={project.title}>
-              {previewImages(project).map((src, i) => (
-                <div class:list={['slide', i ? 'back2' : 'back']}><div class="face"><img src={src} alt="" loading="lazy" draggable="false" /><div class="glare"></div></div></div>
-              ))}
-              <div class="slide front"><div class="face">
-                {project.cover ? <img src={project.cover} alt={project.title} loading="lazy" draggable="false" /> : project.coverVideo ? <video data-src={project.coverVideo} data-play muted loop playsinline preload="none"></video> : null}
-                <div class="glare"></div>
-              </div></div>
-            </a>
-            <div class="f-info">
-              <h3>{project.title}</h3>
-              <a class="text-link" href={`/works/${project.slug}`}>Read the case <Fragment set:html={arrow} /></a>
-            </div>
-          </article>
-        ))}
+        {featuredProjects.map((project) => <WorkCard project={project} level={3} />)}
       </div>
       <a class="pill-btn" href="/works">see all projects</a>
     </section>

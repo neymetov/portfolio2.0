@@ -1,6 +1,6 @@
 import { ScrollTrigger } from './scroll';
 import { competencies } from './competencies';
-import { blur, dur, fine, gsap, hoverCursor, lite, listen, onCleanup, reduce, refresh, scrollToY, split, stag } from './core';
+import { blur, dur, fine, gsap, hoverCursor, lite, listen, onCleanup, reduce, refresh, scrollToY, split, stag, tilt } from './core';
 
 interface Job {
   year: string;
@@ -14,7 +14,7 @@ interface Job {
 export const init = () => {
   hero();
   experience();
-  stacks();
+  featured();
   collage();
   skills();
   competencies();
@@ -48,7 +48,7 @@ const hero = () => {
   gsap.from('.badge', { y: 20, opacity: 0, duration: dur(1), ease: 'expo.out', delay: lite ? 0.05 : 0.15 });
   gsap.from('.meetups p', { y: 30, opacity: 0, ...blur(8), duration: dur(1.2), ease: 'expo.out', scrollTrigger: { trigger: '.meetups', start: 'top 75%' } });
   gsap.from('.collage img', { y: lite ? 40 : 80, opacity: 0, duration: dur(1.2), ease: 'expo.out', stagger: stag(0.07), scrollTrigger: { trigger: '.collage', start: 'top 80%' }, clearProps: 'transform,opacity' });
-  gsap.from('.f-item', { y: lite ? 50 : 100, opacity: 0, ...blur(10), duration: dur(1.4), ease: 'expo.out', stagger: stag(0.15), scrollTrigger: { trigger: '.featured .items', start: 'top 80%' } });
+  gsap.from('.featured .w-card', { y: lite ? 50 : 100, opacity: 0, ...blur(10), duration: dur(1.4), ease: 'expo.out', stagger: stag(0.15), scrollTrigger: { trigger: '.featured .items', start: 'top 80%' } });
   gsap.from('.services a', { y: 40, opacity: 0, duration: dur(1), ease: 'expo.out', stagger: stag(0.07), scrollTrigger: { trigger: '.services', start: 'top 85%' } });
 };
 
@@ -142,40 +142,14 @@ const experience = () => {
 
 const esc = (text: string) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-/* ——— project stacks: tilt and glare on the front card, the card opens the project ——— */
-const stacks = () => {
-  document.querySelectorAll<HTMLElement>('.stack').forEach((stack) => {
-    hoverCursor(stack, 'open');
-    const front = () => stack.querySelector<HTMLElement>('.slide.front .face')!;
-    let bound: HTMLElement | null = null;
-    let qx: gsap.QuickToFunc, qy: gsap.QuickToFunc;
-    const bind = () => {
-      const face = front();
-      if (face === bound) return;
-      if (bound) gsap.to(bound, { rotateX: 0, rotateY: 0, duration: 0.5 });
-      bound = face;
-      qx = gsap.quickTo(face, 'rotateY', { duration: 0.6, ease: 'power3' });
-      qy = gsap.quickTo(face, 'rotateX', { duration: 0.6, ease: 'power3' });
-    };
-    if (fine) {
-      listen(stack, 'mousemove', (event: MouseEvent) => {
-        bind();
-        const face = front();
-        const rect = face.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width;
-        const y = (event.clientY - rect.top) / rect.height;
-        qx((x - 0.5) * 16);
-        qy((0.5 - y) * 16);
-        face.style.setProperty('--mx', `${x * 100}%`);
-        face.style.setProperty('--my', `${y * 100}%`);
-      });
-      listen(stack, 'mouseleave', () => {
-        if (bound) {
-          qx(0);
-          qy(0);
-        }
-      });
-    }
+/* ——— featured projects: the same tilt, glare and "open" cursor as the cards on Works ——— */
+const featured = () => {
+  if (!fine) return;
+  document.querySelectorAll<HTMLElement>('.featured .w-card').forEach((card) => {
+    const image = card.querySelector<HTMLElement>('.w-img');
+    if (!image) return;
+    tilt(card, image, 12);
+    hoverCursor(card, 'open');
   });
 };
 

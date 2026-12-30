@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Services from '../../components/Services.astro';
+import WorkCard from '../../components/WorkCard.astro';
 import { projects, usedCategories } from '../../lib/projects';
 
 export const prerender = true;
@@ -19,19 +20,7 @@ const tabs = ['All', ...usedCategories(projects)];
       </div>
     </div>
     <section class="w-list" aria-live="polite">
-      {projects.map((project, index) => (
-        <a class="w-card" href={`/works/${project.slug}`} data-category={project.category}>
-          <div class="w-img">
-            {project.coverVideo ? (
-              <video data-src={project.coverVideo} poster={project.cover || undefined} data-play muted loop playsinline preload="none"></video>
-            ) : project.cover ? (
-              <img src={project.cover} alt="" loading={index < 2 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : undefined} />
-            ) : null}
-            <div class="glare"></div>
-          </div>
-          <div class="w-body"><h2>{project.title}{project.status === 'draft' && <span class="draft-badge">Draft</span>}</h2><p>{project.summary}</p></div>
-        </a>
-      ))}
+      {projects.map((project, index) => <WorkCard project={project} eager={index < 2} priority={index === 0} />)}
       <p class="w-empty" hidden>Nothing here yet</p>
     </section>
     <Services class="w-services" />

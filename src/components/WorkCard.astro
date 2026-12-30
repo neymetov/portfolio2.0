@@ -1,0 +1,20 @@
+---
+import type { Project } from '../lib/project-model';
+
+// One project as a square cover with its title and summary. Shared by Works and the "some big projects" block on About.
+// `level` is the heading level of the title: 2 on Works (under the page title), 3 inside a section that has its own h2.
+interface Props { project: Project; level?: 2 | 3; eager?: boolean; priority?: boolean }
+const { project, level = 2, eager = false, priority = false } = Astro.props;
+const Title = `h${level}` as 'h2' | 'h3';
+---
+<a class="w-card" href={`/works/${project.slug}`} data-category={project.category}>
+  <div class="w-img">
+    {project.coverVideo ? (
+      <video data-src={project.coverVideo} poster={project.cover || undefined} data-play muted loop playsinline preload="none"></video>
+    ) : project.cover ? (
+      <img src={project.cover} alt="" loading={eager ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} />
+    ) : null}
+    <div class="glare"></div>
+  </div>
+  <div class="w-body"><Title>{project.title}{project.status === 'draft' && <span class="draft-badge">Draft</span>}</Title><p>{project.summary}</p></div>
+</a>
