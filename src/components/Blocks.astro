@@ -11,7 +11,12 @@ const still = { draggable: 'false' } as const;
 /* "one line per picture" in the admin: a blank or missing line means no description */
 /* sizes of the pictures in story sections, so the page does not jump while they load */
 const sizes = new Map<string, { width: number; height: number } | null>();
-await Promise.all(blocks.flatMap((block) => (block.discriminant === 'section' && block.value.image ? [imageSizeOf(block.value.image).then((size) => sizes.set(block.value.image!, size))] : [])));
+const sizedImages = (block: (typeof blocks)[number]): string[] =>
+  block.discriminant === 'section' ? (block.value.image ? [block.value.image] : [])
+  : block.discriminant === 'fan' ? block.value.images
+  : block.discriminant === 'gallery' ? block.value.images.map((item) => item.image).filter((src): src is string => !!src)
+  : [];
+await Promise.all(blocks.flatMap(sizedImages).map((src) => imageSizeOf(src).then((size) => sizes.set(src, size))));
 const altAt = (alts: string | undefined, index: number) => (alts ?? '').split('\n')[index]?.trim() ?? '';
 ---
 {blocks.map((block) => {
@@ -43,7 +48,7 @@ const altAt = (alts: string | undefined, index: number) => (alts ?? '').split('\
     if (!b.image) return null;
     return (
       <section class="lb-zoom">
-        <figure class="lb-zoom-fig"><img src={b.image} alt={b.alt} {...still} /></figure>
+        <figure class="lb-zoom-fig"><img src={b.image} alt={b.alt ?? ''} {...still} /></figure>
       </section>
     );
   }
@@ -65,7 +70,7 @@ const altAt = (alts: string | undefined, index: number) => (alts ?? '').split('\
           <ol class="lb-steps">
             {b.steps.map((step, i) => (
               <li class:list={['lb-step', { on: i === 0 }]}>
-                <h3>{step.heading}</h3>{step.text && <p>{step.text}</p>}
+                {b.title ? <h3>{step.heading}</h3> : <h2>{step.heading}</h2>}{step.text && <p>{step.text}</p>}
                 {!b.video && step.image && <img class="lb-step-img" src={step.image} alt={step.alt ?? ''} loading="lazy" {...still} />}
               </li>
             ))}
@@ -82,7 +87,7 @@ const altAt = (alts: string | undefined, index: number) => (alts ?? '').split('\
         {b.title && <h2 class="lb-h2 lb-pad-x">{b.title}</h2>}
         <div class="lb-fan">
           {b.images.map((src, i) => (
-            <figure class="lb-story" style={`--i:${i};--n:${b.images.length}`}><img src={src} alt={altAt(b.alts, i)} loading="lazy" {...still} /></figure>
+            <figure class="lb-story" style={`--i:${i};--n:${b.images.length}`}><img src={src} alt={altAt(b.alts, i)} loading="lazy" width={sizes.get(src)?.width} height={sizes.get(src)?.height} {...still} /></figure>
           ))}
         </div>
       </section>
@@ -94,7 +99,7 @@ const altAt = (alts: string | undefined, index: number) => (alts ?? '').split('\
     return (
       <section class="lb-wide lb-pad">
         <figure class="lb-wide-fig">
-          {b.video ? <video data-src={b.video} poster={b.image || undefined} data-play muted loop playsinline preload="none" disablepictureinpicture controlslist="nodownload noremoteplayback" aria-label={b.alt || undefined}></video> : <img src={b.image} alt={b.alt} loading="lazy" {...still} />}
+          {b.video ? <video data-src={b.video} poster={b.image || undefined} data-play muted loop playsinline preload="none" disablepictureinpicture controlslist="nodownload noremoteplayback" aria-label={b.alt || undefined}></video> : <img src={b.image} alt={b.alt ?? ''} loading="lazy" {...still} />}
           {b.caption && <figcaption class="lb-cap">{b.caption}</figcaption>}
         </figure>
       </section>
@@ -161,7 +166,8 @@ const altAt = (alts: string | undefined, index: number) => (alts ?? '').split('\
     return (
       <section class="lb-gallery lb-pad">
         <div class="lb-gallery-grid">
-          {b.images.map((item) => <figure><img src={item.image} alt={item.alt} loading="lazy" {...still} /></figure>)}
+          {b.images.map((item) => <figure><img src={item.image} alt={item.alt ?? ''} loading="lazy" width={sizes.get(item.image)?.width} height={sizes.get(item.image)?.height} {...still} />
+          </figure>)}
         </div>
       </section>
     );

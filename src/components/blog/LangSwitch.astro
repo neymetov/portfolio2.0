@@ -9,7 +9,7 @@ const shown = LANGS.filter((code) => versions[code]);
 {shown.length > 1 && (
   <nav class="lang-switch" aria-label={blogText(lang).language}>
     {shown.map((code) => (
-      <a href={versions[code]} lang={code} hreflang={code} aria-label={LANG_NAME[code]} aria-current={code === lang ? 'true' : undefined} class:list={{ on: code === lang }}>{LANG_LABEL[code]}</a>
+      <a href={versions[code]} lang={code} hreflang={code} aria-label={`${LANG_LABEL[code]} · ${LANG_NAME[code]}`} aria-current={code === lang ? 'true' : undefined} class:list={{ on: code === lang }}>{LANG_LABEL[code]}</a>
     ))}
   </nav>
 )}

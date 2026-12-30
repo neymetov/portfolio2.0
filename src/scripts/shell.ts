@@ -5,28 +5,38 @@ import { fine, gsap, listen, onCleanup, reduce } from './core';
 let cx = 0, cy = 0, mx = 0, my = 0, px = innerWidth / 2, py = innerHeight / 2, rot = 0;
 let previewOn = false;
 
+let tipTimer = 0;
+
+/* one frame of the cursor dot and the hover preview; the elements are in the persistent shell, so they are looked up once */
+let cursorEl: HTMLElement | null = null;
+let previewEl: HTMLElement | null = null;
+const followPointer = () => {
+  cursorEl ??= document.querySelector<HTMLElement>('.cursor');
+  previewEl ??= document.querySelector<HTMLElement>('.preview');
+  if (cursorEl) {
+    cx += (mx - cx) * 0.25;
+    cy += (my - cy) * 0.25;
+    cursorEl.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%)`;
+  }
+  if (previewEl) {
+    const dx = mx - px;
+    px += dx * 0.12;
+    py += (my - py) * 0.12;
+    rot += (dx * 0.08 - rot) * 0.1;
+    previewEl.style.opacity = previewOn ? '1' : '0';
+    previewEl.style.transform = `translate(${px}px,${py}px) translate(-50%,-50%) scale(${previewOn ? 1 : 0.6}) rotate(${Math.max(-12, Math.min(12, rot))}deg)`;
+  }
+};
+
 export const setupShell = () => {
-  addEventListener('mousemove', (event) => {
-    mx = event.clientX;
-    my = event.clientY;
-  });
-  gsap.ticker.add(() => {
-    const cursor = document.querySelector<HTMLElement>('.cursor');
-    if (cursor) {
-      cx += (mx - cx) * 0.25;
-      cy += (my - cy) * 0.25;
-      cursor.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%)`;
-    }
-    const preview = document.querySelector<HTMLElement>('.preview');
-    if (preview) {
-      const dx = mx - px;
-      px += dx * 0.12;
-      py += (my - py) * 0.12;
-      rot += (dx * 0.08 - rot) * 0.1;
-      preview.style.opacity = previewOn ? '1' : '0';
-      preview.style.transform = `translate(${px}px,${py}px) translate(-50%,-50%) scale(${previewOn ? 1 : 0.6}) rotate(${Math.max(-12, Math.min(12, rot))}deg)`;
-    }
-  });
+  /* the custom cursor and the hover preview exist only for a mouse: phones and tablets do none of this work */
+  if (fine) {
+    addEventListener('mousemove', (event) => {
+      mx = event.clientX;
+      my = event.clientY;
+    }, { passive: true });
+    gsap.ticker.add(followPointer);
+  }
 
   /* the tab bar previews a move on hover and returns to the current page when left */
   const pill = document.querySelector<HTMLElement>('#pill');
@@ -220,8 +230,8 @@ export const mountShell = () => {
         if (!tip) return;
         tip.textContent = `${el.dataset.todo} coming soon`;
         tip.classList.add('on');
-        clearTimeout((tip as any)._t);
-        (tip as any)._t = setTimeout(() => tip.classList.remove('on'), 1600);
+        window.clearTimeout(tipTimer);
+        tipTimer = window.setTimeout(() => tip.classList.remove('on'), 1600);
       },
       true,
     );
