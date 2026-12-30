@@ -10,7 +10,7 @@
     "check:assets": "node scripts/check-site.mjs assets",
     "check:links": "node scripts/check-site.mjs links",
     "check": "npm run typecheck && npm run test && npm run check:assets",
-    "build": "astro check && astro build",
+    "build": "astro check && astro build && node scripts/prune-drafts.mjs",
     "verify": "npm run check && npm run build && npm run check:links",
     "optimize:images": "node scripts/optimize-images.mjs",
     "preview": "astro preview",

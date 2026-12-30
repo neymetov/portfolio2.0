@@ -19,13 +19,13 @@ const tabs = ['All', ...usedCategories(projects)];
       </div>
     </div>
     <section class="w-list" aria-live="polite">
-      {projects.map((project) => (
+      {projects.map((project, index) => (
         <a class="w-card" href={`/works/${project.slug}`} data-category={project.category}>
           <div class="w-img">
             {project.coverVideo ? (
               <video data-src={project.coverVideo} poster={project.cover || undefined} data-play muted loop playsinline preload="none"></video>
             ) : project.cover ? (
-              <img src={project.cover} alt="" loading="lazy" />
+              <img src={project.cover} alt="" loading={index < 2 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : undefined} />
             ) : null}
             <div class="glare"></div>
           </div>
